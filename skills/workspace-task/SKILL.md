@@ -1,17 +1,21 @@
 ---
 name: workspace-task
-description: Start an isolated task or continue an existing local branch in its registered Git worktree. Use on explicit checkout requests.
+description: Use when the user asks to create a Git worktree or continue a task in an existing local branch’s worktree.
 ---
 
-Read the project's instructions. Check Git status, branches, worktrees and ownership before changing anything. Resolve the primary checkout from the first entry of `git worktree list --porcelain`. Prefer its sibling `<repo>-worktrees/<branch>`, with slashes replaced by double hyphens. Respect a different approved external root using `--root /absolute/path`.
+Read the project instructions. Check Git status, branches, registered worktrees and ownership. Find the primary checkout in the first entry of `git worktree list --porcelain`.
 
-Confirm branch and base from project policy or user preference. Refresh a remote base only when authorized. Announce the resolved task, checkout and base. From any checkout, invoke the bundled script using its full path relative to this skill.
+Confirm the task, branch, base and destination. By default, worktrees sit beside the primary checkout in `<repo>-worktrees/<branch>`. Replace branch slashes with double hyphens. For a different approved external folder, add `--root /absolute/path`.
+
+From the repository, choose one command. Substitute the agreed branch and base. Fetch only with permission.
 
 ```sh
-python3 -I scripts/worktree.py new feat/invoices --base origin/main
-python3 -I scripts/worktree.py continue feat/invoices
+python3 -I "$HOME/.agents/skills/workspace-task/scripts/worktree.py" new feat/invoices --base origin/main
+python3 -I "$HOME/.agents/skills/workspace-task/scripts/worktree.py" continue feat/invoices
 ```
 
-These are examples of separate operations. Use the actual branch and a verified local base ref or commit. For an existing branch always use continue. The helper attaches only local branches. Stop on missing refs, mismatched ownership, unexpected dirty state or collisions. Inspect any partial creation before retrying. Never clean, overwrite or switch the starting checkout.
+Use `new` with a verified local reference or commit. Use `continue` for an existing local branch. It reuses the registered checkout or attaches one if needed.
 
-Report the returned path, branch, commit and dirty flag. Use that checkout explicitly. Read its own instructions. Leave startup, installs, commits and publishing to separate requests.
+Stop on missing references, unclear ownership, unexpected changes or path conflicts. Inspect partial results before retrying. Never clean, overwrite or switch the starting checkout.
+
+Report the path, branch, commit and whether there are pending changes. Work from that path and read its instructions. App startup, installs, commits and publishing require separate requests.

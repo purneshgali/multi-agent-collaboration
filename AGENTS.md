@@ -1,75 +1,57 @@
-# Set up a shared agent workspace
+# Set up the user’s agents
 
-Use this guide for an explicit installation request. Stay read-only for questions or reviews. Run commands from a separate copy of this kit. Keep user files, preferences, credentials and session records outside it.
+Follow these steps when the user asks for setup. For questions and reviews, stay read-only. Work from a separate copy of this kit. Keep personal files, credentials and session records out of the repository.
 
-## 1. Inspect before changing anything
+## 1. Check the machine
 
-Read [the file map](docs/workspace.md), [collaboration guide](docs/collaboration.md) and [verification steps](docs/verification.md). Inspect the installer and selected skills. Check the OS, Python 3.9+, Git 2.31+ for the tests and worktrees, symbolic links, current app versions, client home overrides and existing instructions or skills. For a Git project check status, branches and registered worktrees. Avoid credentials and transcripts.
+Read [where files go](docs/workspace.md#where-to-edit), the installer and the skills you plan to install. Check the OS, Python 3.9+, Git 2.31+, symbolic links, installed apps and any custom settings folders. Inspect existing instructions and links for conflicts. Leave credentials and chat histories alone.
 
-Run the offline tests. Stop if they fail.
+Run the offline tests from the kit root. Stop if any fail.
 
 ```sh
 python3 -I -B -m unittest discover -s tests -v
 ```
 
-## 2. Ask only what is unclear
+## 2. Ask only what you need
 
-Ask in one short message. Skip choices the user has already made.
+Group unanswered questions in one short message.
 
-- Which local apps and terminals should share instructions and skills? Start with personal files and optionally one existing project folder. Which existing rules or skills may be shared?
-- Which agents should receive automated requests? Offer to install their missing CLIs. Include any other CLI the user wants for terminal use. Ask about preferred models, effort, quota and what may be shared. Start with brief-only handoffs.
-- For Claude on macOS, offer automatic links for new skills. Explain that this adds a background job at login. Otherwise use manual sync.
-- Offer the optional three-slide example to test each app. For Git, suggest a sibling `<repo>-worktrees/` folder. Confirm any unclear base branch or naming policy.
+- Which desktop apps and terminals should share instructions and skills? Which existing files can they share? Start with personal files and optionally one project.
+- Should agents review or take over work? Which ones should receive requests? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Leave conversation history off by default.
+- For Claude on macOS, offer [automatic or manual sync](docs/workspace.md#keep-claude-in-sync). Explain the background job before enabling it.
+- Offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
 
-## 3. Preview
+## 3. Show the plan
 
-Example for three local apps with Claude as the only recipient and an optional test skill. Use only the selected options. For shared files alone, omit `--collaboration` and `--install-missing`.
+Choose only the requested clients and options. This example shares files across three apps and sets up Claude to receive requests.
 
 ```sh
 python3 -I scripts/workspace.py plan --clients codex claude agy --collaboration --install-missing claude --example-slides
 ```
 
-| Option | Effect |
+| Option | What it does |
 | --- | --- |
-| `--clients` | Choose which apps to set up. Omitting an app does not hide `~/.agents/` from apps that read it automatically. |
-| `--project /path/to/folder` | Add project instructions and a skill folder. Use the absolute folder or repository root. |
-| `--collaboration` | Add local helpers and skills for reviews, follow-ups and handoffs. |
-| `--install-missing codex claude agy` | List only approved CLI names from the selected clients. This option applies to this run only. |
-| `--example-slides` | Add a portable example with a linked layout. |
-| `--watch-claude` | Create the macOS job definition. Choose a stable Python interpreter. |
+| `--clients codex claude agy` | Select all three or a subset. Other apps that read `~/.agents/` can still see its contents. |
+| `--project /path/to/folder` | Add instructions and a skills folder to one existing folder or Git repository root. |
+| `--collaboration` | Add helpers and skills for reviews, follow-ups and handoffs. |
+| `--install-missing claude` | Install missing CLIs and check versions for the names listed. Use selected clients only. Applies to this run. |
+| `--example-slides` | Install a sample skill and its layout file. |
+| `--watch-claude` | Create a macOS background job for new skills. Use a stable Python interpreter. |
 
-- Explain the files, links, project edits, proposed installers and any background job. Ask before sharing existing private content.
-- Stop on conflicts. Back up originals privately before an approved manual migration. Preserve client-specific rules and preview again after resolving conflicts.
-- Use standard client homes and one project per installation. A writing or research folder needs no Git repository.
+Explain the proposed files, links, project changes and services. Before installing CLIs, check the [vendor guides](docs/collaboration.md#sign-in). The installer downloads and runs vendor scripts with curl and a shell as the local user. These scripts may change shell settings. Desktop apps require separate installation.
 
-## 4. Apply the agreed plan
+Stop on conflicts or custom client folders. [Review existing files](docs/workspace.md#existing-files) with the user, then preview again.
 
-Repeat the same command with `apply` in place of `plan` after approval. The installer creates shared folders, starter instructions, client links and a task skill. It preserves existing shared instructions. Record agreed worktree settings in personal guidance if needed.
+## 4. Apply and check
 
-For each requested CLI, setup skips installation if it finds the executable and checks `--version`. Missing tools use the vendor's current HTTPS installer with curl and a shell as the local user. Vendor scripts can change the shell profile. Explain this before approval. Check the current vendor instructions first.
+After approval, repeat the exact command with `apply` in place of `plan`. If it fails, inspect what changed before trying again. Installed programs may remain.
 
-| Client | Vendor guide | User sign-in if needed | Local check |
-| --- | --- | --- | --- |
-| Codex | [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) | `codex login` | `codex login status` |
-| Claude | [Claude Code](https://code.claude.com/docs/en/setup) | `claude auth login` | `claude auth status` |
-| AGY | [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) | `agy login` | `agy login --status` |
-
-Let the user complete sign-in in the vendor app. Never collect login codes. If a command is missing from the shell, run `doctor` and use the absolute path it reports. The kit does not install desktop apps. If a vendor fails or changes a planned path, inspect what remains and preview again. Installed programs can remain after a failure.
-
-For automation, [configure each receiving agent](docs/collaboration.md#configure-each-selected-provider). Check status, save the approved model and effort and preview an ask request with `--dry-run`. Keep settings private. Verify access with an approved sample before reporting readiness.
-
-For an approved macOS watcher, check for an existing job with the label below. Never replace an unrelated job. If absent, load the new job and check it.
-
-```sh
-launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.multi-agent-collaboration.link-skills.plist"
-launchctl print "gui/$(id -u)/local.multi-agent-collaboration.link-skills"
-```
-
-## 5. Verify and report
+- For automatic Claude sync, [load the job](docs/workspace.md#keep-claude-in-sync).
+- For automation, [check sign-in and save defaults](docs/collaboration.md) for each receiver.
 
 ```sh
 python3 -I scripts/workspace.py doctor
 python3 -I scripts/workspace.py plan
 ```
 
-Expect no pending file changes. Run the [acceptance checks](docs/verification.md) separately in every selected terminal and desktop app. Ask before live calls unless already authorized. Report what passed, failed, was skipped or blocked. Include where to edit, how new skills appear, the worktree location and [how to undo changes](docs/verification.md#remove-the-installation). Do not publish, commit or push during setup.
+Expect no pending file changes. [Test each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.

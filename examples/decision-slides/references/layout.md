@@ -1,9 +1,9 @@
 # Three-slide layout
 
-Use these three exact headings in order. Start each with two Markdown hash marks.
+Use these exact headings in order. Start each with two Markdown hash marks.
 
-1. The call to make
-2. What we can prove
-3. The smallest useful test
+1. **The call to make** — Ask one decision question.
+2. **What we can prove** — Separate facts from uncertainties.
+3. **The smallest useful test** — Propose a limited trial and one measure that would help the audience decide.
 
-Under the first heading, pose one decision question. Under the second, separate known facts from uncertainties. Under the third, propose a limited trial and name one measure that would inform the decision. Finish with a line starting **Decision owner** followed by the audience's name. Use “To confirm” if the owner is unclear.
+Finish with a line starting **Decision owner** followed by the audience’s name. Use “To confirm” if the owner is unclear.

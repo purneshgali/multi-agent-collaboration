@@ -1,60 +1,74 @@
-# Set up collaboration
+# Reviews, follow-ups and handoffs
 
-## Configure each selected provider
+A **review** gives another agent the text you choose to share. A **handoff** lets another agent continue in the same folder. Both run through the receiving agent’s command-line tool (CLI). The session may only appear in the terminal.
 
-Install with `--collaboration`. Each receiver needs its signed-in CLI. A desktop sender needs to run the local helper and access the task folder. For a handoff it also needs a verified source session ID. If the app cannot provide one, share an approved brief manually without claiming session continuity.
+## Sign in
 
-Automated reviews run in a separate, restricted session. Include the approved slide text or checklist in the request. Do not assume a reviewer can load a personal skill, plugin or file from the sender's app.
+Install the helpers with `--collaboration`. The sending app needs permission to run Python locally. Check each receiver’s CLI version and sign-in. Let the user finish login directly with the provider. Never collect login codes.
 
-Run from an ordinary task folder or the intended checkout. Map Claude to `claude`, Codex to `codex` and Gemini or Antigravity to `agy`. Check the installed version, launch permissions, local account, model ID and effort. Use exact IDs reported by the installed client. Ask which defaults the user wants. Do not assume the same model exists on another machine.
+| Receiver | Sign in if needed | Check |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/codex/cli) | `codex login` | `codex login status` |
+| [Claude Code](https://code.claude.com/docs/en/setup) | `claude auth login` | `claude auth status` |
+| [Antigravity](https://antigravity.google/docs/getting-started/?tab=cli) | `agy login` | `agy login --status` |
+
+Use ChatGPT sign-in for Codex, a direct Claude account and the default Antigravity configuration. The helper omits API keys from the environment it passes to each CLI. Existing account settings still apply. Check costs before sending anything.
+
+## Save defaults
+
+Each agent’s model and effort settings apply across folders for this local user. You can check and save them from any folder. For personal setup without a project, use a spare folder for the sample request.
+
+Ask which model and effort to use for each receiver. Check the exact values in that client. Set `MODEL_ID` and `EFFORT` before running this example for Claude.
 
 ```sh
 agent="$HOME/.agents/.workspace/agent.py"
 python3 -I "$agent" status
 python3 -I "$agent" configure claude "$MODEL_ID" "$EFFORT"
+printf '%s\n' 'Which claim needs evidence?' | python3 -I "$agent" ask claude --dry-run
 ```
 
-Repeat with the other selected client names and their own approved values. An existing preference needs `--replace` to change it. Status reports executable discovery and saved defaults. It cannot confirm login, quota or model availability. Verify each with one approved synthetic test. Never place credentials in these settings.
+Repeat for the other selected agents. Use `--replace` only for an approved change. Status shows installed tools and saved choices. Verify login, quota and model access with an approved sample request.
 
-The local adapters target the standard Codex ChatGPT login, first-party Claude login and default Antigravity CLI configuration. The helper leaves API keys out of the environment it passes to the CLI. Local account settings still apply. Leave them unchanged and check costs before use.
+## Choose a command
 
-## Choose the operation
+Work in the task folder. Run `python3 -I "$agent"` followed by one command below. Send the question or brief through standard input. Add `--dry-run` to preview a review, question, follow-up or handoff. Check the exit status and each JSON result.
 
-All requests use standard input. Append `--dry-run` to review, ask, follow or handoff for a local preview. Check command status and every JSON result. Use the exact working folder for all related operations.
-
-| Operation after `python3 -I "$agent"` | Behavior |
+| Command | What happens |
 | --- | --- |
-| `review claude agy` | Run two independent read-only reviews concurrently. Supply a scoped excerpt or diff. |
-| `ask codex` | Start an independent discussion. Supply the question and evidence. |
-| `follow HANDLE` | Resume the same provider session with the saved route. The reviewer has only the supplied material. |
-| `list` or `show HANDLE` | Find matching local task references. A handoff includes the native interactive resume command. |
-| `handoff agy --source claude` | Start a read-only recipient in the same folder. Supply a brief of at most 12,000 characters. |
-| `handoff codex --source agy --edit` | Authorize the recipient to make the already approved changes. |
-| `history HANDLE SOURCE_ID --find WORD` | Search an approved source conversation from the matching recipient. Use `--before INDEX` to page backward. |
+| `review claude agy` | Two fresh, independent reviews run in parallel. |
+| `ask codex` | Start a new conversation for a second opinion. |
+| `follow HANDLE` | Continue the same review or discussion. |
+| `list` or `show HANDLE` | Find a task in this folder or get the command to resume a handoff. |
+| `handoff agy --source claude` | Start Antigravity in Claude’s folder with read-only access. |
+| `handoff codex --source agy --edit` | Let Codex make the changes the user approved. |
 
-A new question or review starts a new conversation. Resume by handle only when the user means the same discussion. The folder identity, Git branch and commit when applicable, and saved model and effort must still match. Changed uncommitted files are not automatically sent. Supply any approved updates yourself. If the user switches to a different provider, use a handoff.
+`HANDLE` is the local task reference returned by the helper. Match the task and agent before resuming. The folder, Git branch and commit must still match. Follow-ups also require the same model and effort. If several tasks fit, ask the user.
 
-## How transfer works
+Reviewers start in an empty folder. Include the relevant text, evidence or diff, up to 40,000 characters. A file path alone won’t work. Include any approved updates when following up. See [review examples](../skills/workspace-consult/SKILL.md).
 
-1. Pause the original writer. Verify the current folder, exact checkout, existing changes and task scope.
-2. Send the minimum brief. Include decisions, files to leave alone, verification and an actionable next step. Use the sending client's actual session. If no verified ID is available, stop.
-3. The helper takes a nonblocking lock during dispatch. It starts the recipient in the same folder, records verified native IDs and checks for explicit acceptance. The lock does not prevent a human or an unrelated tool editing the files. Keep the sender paused while the recipient owns the task.
-4. Verify the response and the files. Acceptance does not prove completion. For interactive approvals, use the returned resume command from the same folder. An interrupted or failed call can leave a live session or edits. Inspect before trying again.
+## Hand off a task
 
-| Provider | Session source | Native continuation |
+1. Pause the sender. Verify the folder, branch, pending changes and ownership. Keep one writer at a time.
+2. Use the current source session ID. If you cannot verify it, stop automated transfer and offer to share a brief manually.
+3. Send up to 12,000 characters covering the goal, decisions, files to preserve, checks and next step. Keep history off unless separately approved.
+4. Check `accepted`, errors and the actual files. If interrupted, check for a live session or edits before retrying. The helper’s lock covers dispatch only.
+
+Resume from the same folder using the returned command. Interactive sessions use the client’s normal permissions.
+
+| Client | Current session | Resume a handoff |
 | --- | --- | --- |
 | Codex | `CODEX_THREAD_ID` | `codex resume ID` |
 | Claude Code | `CLAUDE_CODE_SESSION_ID` | `claude --resume ID` |
-| Antigravity CLI | `ANTIGRAVITY_CONVERSATION_ID` | `agy --conversation ID` |
+| Antigravity | `ANTIGRAVITY_CONVERSATION_ID` | `agy --conversation ID` |
 
-Results are local CLI sessions. They may not appear in a desktop sidebar. Interactive resumes use the client's normal permissions. The helper never uses a global “last session” shortcut.
+## Optional conversation access
 
-## Conversation access is optional
+By default the receiver gets a brief and a source reference. Use `--history` only when the user approves sharing the filtered conversation with that recipient. Use a brief alone for sensitive or mixed conversations. Filtering can miss secrets.
 
-The default sends only a brief and source reference. A user-approved `--history` transfer requires the source ID exposed by the live host. The source user must be comfortable sharing all filtered messages with the recipient. Do not enable it for sensitive or mixed conversations. An explicit ID supplied on the command line alone cannot enable history.
+History requires the live sender’s session ID. If you supply an ID through `--session` alone, the receiver gets just the brief and reference. Check `history_available` before promising access. See [handoff and lookup examples](../skills/workspace-handoff/SKILL.md).
 
-The helper reads known local Codex thread records, Claude Code JSONL or Antigravity CLI conversation records. These formats can change. It selects visible text, excludes tool and reasoning records and withholds common secret patterns. The filter is heuristic. If records are missing, unsupported, unparseable or larger than 512,000 encoded bytes, the recipient gets the brief. Confirm `history_available` before claiming history access.
+### Technical details
 
-On an eligible transfer, a private temporary file is available during the first turn. It is removed on normal exit. Later lookups re-read the source up to the recorded cutoff, verify the digest and require the accepted receiver's session and folder. Results contain at most eight messages per page. A changed prefix invalidates lookup. The helper stores IDs, local paths, preferences and transfer metadata in `~/.agents/.workspace/sessions/`. It does not save prompts, replies or transcripts there. Provider histories may retain transmitted text.
-
-These checks prevent accidental mix-ups. They do not establish a security boundary between programs running as the same OS user. Do not give another person access to this state or expose it to a shared repository.
+- The helper reads local Codex, Claude Code or Antigravity CLI records. It selects visible messages and filters common secret patterns. Missing, unreadable or unsupported records and exports over 512,000 bytes fall back to the brief.
+- A private file holds the filtered text during the first turn. Normal exit removes it. Later lookups require the accepted recipient’s session and folder. They return up to eight messages at a time and exclude messages after the handoff. If earlier messages change, lookup stops.
+- `~/.agents/.workspace/sessions/` stores preferences, IDs, paths and transfer details. Providers may retain the text they receive. Other programs running as the same local user may access these files. Keep them private.

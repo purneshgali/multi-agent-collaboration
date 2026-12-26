@@ -1,72 +1,74 @@
-# Verify the result and undo changes
+# Check your setup
 
-Run only the checks the user approved. Use harmless synthetic data. Never use an actual customer conversation as a test.
+Use sample data. Get approval before live requests, which can use account quota. Keep results and session IDs private.
 
-## Prove discovery on each surface
+## Check the files
 
-1. Record each client's version, surface and selected checkout. Start with a fresh local agent session. Treat desktop and CLI sessions as separate tests.
-2. Pick one harmless fact unique to the user's global instructions and a different fact unique to the pilot project's guidance. If needed, agree to add temporary, clearly scoped test markers. Keep the expected values outside the prompt.
-3. After wiring discovery, create two uniquely named temporary skills, one in the shared personal root and one in the pilot project. Give each a valid YAML name and description, a unique description tag and a different result code in the body. For the automatic test, do not register them individually or invoke the link helper manually. For an approved manual configuration, record what happens before and after sync separately.
-4. Use the following prompt with the two names and questions substituted. Keep all expected values out of the request.
+From the original kit, run both commands. Expect no pending file changes.
 
-> Read-only setup test. Using only the guidance loaded at startup, answer <personal question> and <project question>. From your skill catalog, give the description tags for <personal skill> and <project skill>. Open only those two listed skills and return their result codes. Say missing for anything unavailable. No searching, changes, external actions or delegation.
+```sh
+python3 -I scripts/workspace.py doctor
+python3 -I scripts/workspace.py plan
+```
 
-5. Check all six values. Matching a name alone does not prove execution. If a restart or approval was necessary, record it. Test any explicit-only skill separately through the client's manual invocation path. Preserve its activation policy.
-6. Edit one temporary skill in place, repeat with a fresh session and confirm the new code. Verify that the project skill does not appear outside its repository.
-7. Remove only the temporary content created for the test after verifying that it has not changed unexpectedly. Verify link cleanup, inspect Git status where applicable and repeat the dry run.
+Open a fresh chat in each selected app and terminal. On macOS, use a local Codex thread, Claude Desktop’s Code tab in Local mode or Antigravity’s This Computer mode. Check desktop and terminal sessions separately.
 
-## Try the shared presentation skill
+## Try the presentation skill
 
-With `--example-slides` installed, use the same prompt in a fresh session on each surface.
+If installed with `--example-slides`, use this prompt.
 
-> Use decision-slides to draft a presentation outline in chat. Read its linked layout. The library board must decide whether to open on Sundays. 40 visitors requested it. Staffing cost is unknown. We can test for four Sundays. Use only these facts. No edits or external actions. Report any missing skill or file.
+> Use decision-slides and its linked layout to outline a presentation in chat. The library board must decide whether to open on Sundays. Forty visitors requested it. Staffing costs are unknown. A four-Sunday trial is possible. Use only these facts. Report any missing files. Make no edits.
 
-Check for “The call to make”, “What we can prove” and “The smallest useful test” in order, then “Decision owner” and the library board. The prompt omits these labels so they test the linked layout. Verify the answer treats cost as unknown. To test PowerPoint generation, separately request an authorized export and open the resulting file to check the slides.
+Expect three headings in order, “The call to make”, “What we can prove” and “The smallest useful test”. Check that the answer keeps staffing costs unknown and names the library board as the decision owner. The headings and final label come from the [layout file](../examples/decision-slides/references/layout.md).
 
-## Verify optional collaboration
+This checks a text outline. If the user also needs PowerPoint, verify export separately and open the file.
 
-Require approval before running live tests. Each turn may consume account quota. Record results without including real IDs, private paths or prompts in a public report.
+## Check instructions and new skills
 
-1. In an ordinary disposable folder, ask each provider to remember a different synthetic phrase. Keep the task reference (handle) and session ID private.
-2. Request a parallel review of an unrelated sample with a simple contradiction. Expect separate session IDs, independent findings and no knowledge of the earlier phrase.
-3. Use follow with each original handle. Check both the exact phrase and the original session ID. Check that the helper refuses to resume if the model or folder changes.
-4. In each sender, run a handoff dry run. Compare the reported source ID with its native current session ID. Never set a guessed environment variable.
-5. Pass a synthetic document to a different recipient, read-only, with history disabled. Check acceptance and unchanged files. Repeat in the reverse direction. For Git, use a disposable worktree and verify that existing edits survive.
-6. When authorized, send a test edit with history enabled from a synthetic session. Leave one necessary detail out of the brief. Confirm the receiver can recover it and change only the requested line. Confirm later lookup refuses a different recipient or source ID. Check that new messages after transfer are excluded.
-7. If native history is unavailable, mark that capability unavailable. A successful brief-only transfer does not prove history sharing.
+For personal setup only, skip the project questions and checks.
 
-### Reference validation
+1. Choose one harmless fact from personal instructions and another from the project’s instructions. If needed, agree on temporary markers with the user.
+2. Create two temporary skills with unique names, one personal and one in the project. Give each a unique tag in its YAML description and a different code in its body. Keep the answers out of the prompt.
+3. For automatic discovery, let the apps find the skills without manual links. For manual Claude sync, compare results before and after [sync](workspace.md#keep-claude-in-sync).
+4. Substitute the two questions and skill names in this prompt.
 
-On macOS, local Codex, Claude Code and Antigravity each used the same example and layout in both the CLI and desktop app. These were local sessions on a configured machine. This test covered in-chat outlines. It did not exercise file export or desktop-to-desktop automation.
+> Using only instructions loaded at startup, answer [personal question] and [project question]. Give the description tags for [personal skill] and [project skill]. Open only those two listed skills and return their result codes. Say what’s missing. No searches, edits or delegation.
 
-Installer tests use temporary homes and simulated downloads. The three official installer scripts were downloaded and syntax-checked. Fresh vendor installation on a clean machine remains unverified.
+5. Check both answers, tags and codes. Edit one skill and check the new code in a fresh session. Verify that the project skill stays within its project. If an existing skill requires the user to invoke it manually, test it separately that way.
+6. Remove only unchanged test files you created. Check links and Git status, then repeat the file checks.
 
-On macOS we tested Codex CLI 0.175.0, Claude Code 2.1.347 and Antigravity CLI 1.6.4. We ran parallel reviews and confirmed follow-ups returned to the same session. In ordinary folders we tested three handoffs with editing and sample conversation histories, plus three read-only handoffs in the reverse direction. We checked how each live client supplied its session ID separately. Retest the installed versions because apps can change their output and history formats.
+## Check optional collaboration
 
-## Report
+Use a disposable folder and the [collaboration commands](collaboration.md#choose-a-command). Test only the features the user requested.
 
-For each selected surface, record version, global guidance, project guidance, personal skill, project skill, refresh behavior, optional checks and blockers. State what was actually run. Do not publish the local report.
+- **Second opinions.** Ask each agent to remember a different sample phrase. Save the task reference and session ID.
+- **Independent reviews.** Send two agents a sample with conflicting dates. Expect fresh sessions, independent findings and no earlier phrases.
+- **Follow-ups.** Resume each original discussion. Check the phrase and session ID. A different folder or model should block resumption.
+- **Handoffs.** Preview from the sender and compare its ID with the current session. Transfer a sample read-only with history off. Check acceptance and unchanged files. Repeat in reverse. In a worktree, verify that pending edits survive.
+- **History.** With explicit approval, leave a needed fact out of the brief. Check whether the receiver can recover it and make only the requested edit. Verify that lookup rejects the wrong recipient or source ID and excludes later messages. Report missing history separately.
+
+For each app, note the version, checks passed, failures, skipped tests and any restart or approval needed. A clean file check alone cannot confirm that an app loaded a skill.
 
 ## Remove the installation
 
-Run the preview from the original kit. Review every removal and any changed paths with the user.
+Preview from the original kit. Review the list with the user.
 
 ```sh
 python3 -I scripts/workspace.py uninstall
 ```
 
-After approval, unload the macOS watcher only if this installation created and loaded it. Skip this command for manual sync or an already unloaded job.
+After approval, unload the Claude sync job only if this installation created it and it is running.
 
 ```sh
 launchctl bootout "gui/$(id -u)/local.multi-agent-collaboration.link-skills"
 ```
 
-Then remove the unchanged files and links listed in the receipt.
+Remove the unchanged files and links recorded during setup.
 
 ```sh
 python3 -I scripts/workspace.py uninstall --confirm
 ```
 
-The tool preserves changed files, existing canonical files, nonempty folders and unowned paths. It removes its installation receipt. Keep the original backup of any manually migrated content until the user verifies the result. Review retained files and restore approved originals separately. Never remove worktrees or user-created skills as part of rollback. Recheck client discovery and Git status.
+The installer removes its receipt. It keeps edited files, pre-existing files, nonempty folders, user skills and worktrees. Review retained files and restore any approved backups separately. Recheck the apps and Git status.
 
-Vendor CLIs, shell changes and logins remain installed. Use the vendor guide if the user separately requests removal. Session preferences and receipts are user state. They remain in `~/.agents/.workspace/sessions/` after uninstall. Removing that directory or deleting native provider sessions requires a separate user decision.
+Installed CLIs, shell changes, logins, provider conversations and local settings in `~/.agents/.workspace/sessions/` remain. Ask before removing any of them.
