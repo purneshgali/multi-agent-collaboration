@@ -1,6 +1,37 @@
 # Set up the user’s agents
 
-Follow these steps when the user asks for setup. For questions and reviews, stay read-only. Work from a separate copy of this kit. Keep personal files, credentials and session records out of the repository.
+Follow these steps when the user asks for setup. For questions and reviews, stay read-only. Keep personal files, credentials and session records out of both the kit and the user’s repository.
+
+## Choose a release before setup
+
+For a new setup, use the most recently published stable release. Use the newest pre-release only if no stable release exists. If the user requested a specific release, use that version. For checks or removal, use the original setup folder and skip release selection.
+
+To find the default tag, run this with `python3 -I`. It checks every page of GitHub releases and ignores drafts.
+
+```python
+import json
+from urllib.request import urlopen
+
+url = "https://api.github.com/repos/purneshgali/multi-agent-collaboration/releases"
+published = []
+page = 1
+while True:
+    with urlopen(f"{url}?per_page=100&page={page}", timeout=20) as response:
+        releases = json.load(response)
+    published.extend(r for r in releases if not r["draft"] and r["published_at"])
+    if len(releases) < 100:
+        break
+    page += 1
+
+if not published:
+    raise SystemExit("No published releases found.")
+stable = [r for r in published if not r["prerelease"]]
+print(max(stable or published, key=lambda r: r["published_at"])["tag_name"])
+```
+
+1. Set `TAG` to the selected tag and `KIT` to a new folder outside the user’s project. Run `git clone --depth 1 --branch "$TAG" https://github.com/purneshgali/multi-agent-collaboration.git "$KIT"`.
+2. In that folder, verify that `git rev-parse HEAD` matches `git rev-parse --verify "refs/tags/$TAG^{commit}"`. If selection, cloning or verification fails, stop and explain why. Never fall back to `main`.
+3. Report the tag and commit. Open `AGENTS.md` in the verified checkout and go directly to **Check the machine**. Use only that checkout’s instructions, tests and scripts for the rest of setup.
 
 ## 1. Check the machine
 

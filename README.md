@@ -8,7 +8,7 @@ Write your instructions and skills once and reuse them across local AI agents. A
 
 Paste this into a local agent that can read files and run commands.
 
-> Clone https://github.com/purneshgali/multi-agent-collaboration into a separate folder and read its AGENTS.md. Ask which agents I use and what I want to share. Show me what will change, then wait for approval. Set up the supported features, check each app and show me how to undo the changes.
+> Read https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to select the latest stable release. Use the latest pre-release only if there’s no stable release. Follow the selected release’s setup guide. Ask which agents I use and what I want to share. Show me the plan and wait for approval. Then apply it, check each app and explain how to undo setup.
 
 ## Which agents can I use?
 
