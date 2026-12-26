@@ -42,6 +42,8 @@ class Bootstrap(unittest.TestCase):
         original = subprocess.run
 
         def offline(cmd, **kw):
+            if cmd[:3] == ["git", "-C", str(KIT)]:
+                return original(cmd, **kw)
             if cmd[0] == "curl":
                 self.assertIn("=https", cmd)
                 self.assertIn("--fail", cmd)

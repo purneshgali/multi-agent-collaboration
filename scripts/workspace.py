@@ -1,4 +1,4 @@
-"""Conservative, create-only setup for a single pilot on a local POSIX machine."""
+"""Set up or upgrade a shared agent workspace on a local POSIX machine."""
 import argparse
 import fcntl
 import hashlib
@@ -149,12 +149,37 @@ def skill_names(root):
                 yield child.name
 
 
-def candidates(config, sync=False):
-    clients = config["clients"]
-    skills = ROOT / "skills"
+def skill_bundle(config):
     names = ["workspace-task"]
     if config["collaboration"]:
         names += ["workspace-consult", "workspace-handoff"]
+    if config.get("example"):
+        names.append("decision-slides")
+    return names
+
+
+def bundled(config, names):
+    # Only these files can be upgraded. Never derive destinations from the receipt.
+    for name in names:
+        if name == "decision-slides":
+            files = ("SKILL.md", "references/layout.md")
+            source = KIT / "examples" / name
+        else:
+            files = ("SKILL.md", "scripts/worktree.py") if name == "workspace-task" else ("SKILL.md",)
+            source = KIT / "skills" / name
+        for leaf in files:
+            yield ROOT / "skills" / name / leaf, (source / leaf).read_bytes()
+    if config["collaboration"]:
+        for module in ("agent.py", "providers.py", "history.py"):
+            yield STATE / module, (KIT / "scripts" / module).read_bytes()
+    if config["watch"]:
+        yield SYNC, Path(__file__).read_bytes()
+
+
+def candidates(config, sync=False):
+    clients = config["clients"]
+    skills = ROOT / "skills"
+    names = skill_bundle(config)
     if not sync:
         guide = GUIDANCE
         if config["collaboration"]:
@@ -165,18 +190,8 @@ def candidates(config, sync=False):
         yield skills, "dir", ""
         for client in clients:
             yield HOME / CLIENTS[client], "link", str(ROOT / "AGENTS.md")
-        for name in names:
-            for leaf in (["SKILL.md", "scripts/worktree.py"] if name == "workspace-task"
-                         else ["SKILL.md"]):
-                yield skills / name / leaf, "file", (KIT / "skills" / name / leaf).read_bytes()
-        if config.get("example"):
-            names.append("decision-slides")
-            for leaf in ("SKILL.md", "references/layout.md"):
-                source = KIT / "examples/decision-slides" / leaf
-                yield skills / "decision-slides" / leaf, "file", source.read_bytes()
-        if config["collaboration"]:
-            for module in ("agent.py", "providers.py", "history.py"):
-                yield STATE / module, "file", (KIT / "scripts" / module).read_bytes()
+        for path, content in bundled(config, names):
+            yield path, "file", content
         if config["project"]:
             repo = Path(config["project"])
             require(repo.is_dir(), "Pilot folder unavailable.")
@@ -186,7 +201,6 @@ def candidates(config, sync=False):
                 yield repo / "CLAUDE.md", "file", b"@AGENTS.md\n"
                 yield repo / ".claude/skills", "link", "../.agents/skills"
         if config["watch"]:
-            yield SYNC, "file", Path(__file__).read_bytes()
             job = dict(Label=LABEL, ProgramArguments=[sys.executable, "-I", str(SYNC), "sync"],
                        RunAtLoad=True, WatchPaths=[str(skills)], ThrottleInterval=2)
             yield PLIST, "file", plistlib.dumps(job)
@@ -282,7 +296,134 @@ def uninstall(receipt, execute):
             STATE.rmdir()
 
 
+def release():
+    """Only attribute files to a release in a clean, uniquely tagged kit."""
+    if not (KIT / ".git").exists():
+        return None
+    require(not any(os.getenv(k) for k in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")),
+            "Unset Git checkout overrides before setup.")
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(KIT), *args], text=True).strip()
+
+    tags = git("tag", "--points-at", "HEAD").splitlines()
+    if len(tags) != 1 or git("status", "--porcelain"):
+        return None
+    return dict(tag=tags[0], commit=git("rev-parse", "HEAD"))
+
+
+def replace_checked(path, before, data, mode):
+    check_parents(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+            os.fchmod(stream.fileno(), mode)
+            require(signature(path) == before, f"Changed during upgrade: {path}")
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def install_upgrade(receipt, updates):
+    # Back up just the affected files and receipt, outside skill discovery.
+    backup = Path(tempfile.mkdtemp(prefix="backup-", dir=STATE))
+    print("Private backup:", backup, flush=True)
+    entries = []
+    for path, before, data in updates:
+        copy = backup / path.relative_to(ROOT)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        require(signature(path) == before, f"Changed before backup: {path}")
+        copy.write_bytes(path.read_bytes())
+        require(signature(copy) == before, f"Backup mismatch: {path}")
+        entries.append((path, before, data, copy, path.stat().st_mode & 0o777))
+
+    attempted = []
+    try:
+        for path, before, data, copy, mode in entries:
+            if path == RECEIPT:  # Commit version and hashes only after checking the new files.
+                require(plan(receipt["config"], receipt["owned"]) == ([], []),
+                        "Upgrade verification failed.")
+            # An interrupt can arrive immediately after the atomic rename.
+            after = expected("file", data)
+            attempted.append((path, before, after, copy, mode))
+            replace_checked(path, before, data, mode)
+            require(signature(path) == after, f"Upgrade verification failed: {path}")
+    except (Exception, KeyboardInterrupt):
+        for path, before, after, copy, mode in reversed(attempted):
+            try:
+                if signature(path) == before:
+                    continue
+                original = copy.read_bytes()
+                require(expected("file", original) == before, f"Backup changed: {copy}")
+                replace_checked(path, after, original, mode)
+            except (OSError, ValueError):
+                print("Could not restore. Check the private backup:", path)
+        raise
+
+
+def upgrade(receipt, current, approval):
+    target = release()
+    require(target, "Upgrade requires a clean checkout of one release tag.")
+    installed = receipt.get("release")
+    print("Installed:", installed["tag"] if installed else "version unknown")
+    print("Target:", target["tag"], target["commit"])
+    if installed and installed["tag"] == target["tag"]:
+        require(installed == target, "Release tag changed commit. Stop and check the release.")
+
+    config = receipt["config"]
+    owned = receipt["owned"].copy()
+    updates, blocked = [], set()
+    for path, data in bundled(config, skill_bundle(config)):
+        actual = signature(path)
+        before = owned.get(str(path))
+        after = expected("file", data)
+        if actual == after and before is None:
+            continue  # Identical pre-existing user file. Never take ownership.
+        if not actual or actual[0] != "file" or before != actual:
+            blocked.add(path)
+        elif actual != after:
+            updates.append((path, before, data))
+            owned[str(path)] = after
+
+    # Require a healthy starting setup apart from the exact replacements above.
+    pending, conflicts = plan(config, owned)
+    blocked.update(path for path, _, _ in pending)
+    blocked.update(set(conflicts) - {path for path, _, _ in updates})
+    for path in sorted(blocked):
+        print("CONFLICT preserved", path)
+    if blocked:
+        return 2
+    if installed == target and not updates:
+        print("Already up to date.")
+        return 0
+
+    original = RECEIPT.read_bytes()
+    require(expected("file", original) == current, "Receipt changed. Preview again.")
+    receipt.update(release=target, owned=owned)
+    encoded = json.dumps(receipt, indent=2).encode()
+    for path, _, _ in updates:
+        print("UPDATE", path)
+    print("UPDATE", RECEIPT)
+    # The old and new receipts bind the approval to the target and both sets of hashes.
+    token = hashlib.sha256(original + b"\0" + encoded).hexdigest()
+    if not approval:
+        print("After approval, repeat with --approve", token)
+        return 0
+    require(approval == token, "Upgrade plan changed. Preview again.")
+    updates.append((RECEIPT, current, encoded))
+    install_upgrade(receipt, updates)
+    print("Verified upgrade to", target["tag"])
+    return 0
+
+
 def run(args):
+    require(not args.approve or args.action == "upgrade", "Use --approve only with upgrade.")
+    if args.action == "upgrade":
+        require(not (args.clients or args.project or args.watch_claude or args.collaboration
+                     or args.example_slides or args.install_missing or args.confirm),
+                "Upgrade uses the saved configuration. Preview with upgrade alone.")
     current = signature(RECEIPT)
     require(not current or current[0] == "file", "Expected a regular installation receipt.")
     if current:
@@ -296,7 +437,8 @@ def run(args):
     else:
         require(args.action in ("plan", "apply"), "No installation receipt found.")
         config = settings(args)
-        receipt = dict(format="multi-agent-collaboration/v1", config=config, owned={})
+        receipt = dict(format="multi-agent-collaboration/v1", config=config, owned={},
+                       release=release())
     requested = set(args.install_missing or [])
     require(not requested or args.action in ("plan", "apply"), "Use --install-missing with plan or apply.")
     require(requested.issubset(config["clients"]), "Select each requested CLI in --clients.")
@@ -320,6 +462,8 @@ def run(args):
             if name == "codex" and os.getenv("CODEX_HOME"):
                 require(Path(os.environ["CODEX_HOME"]).resolve() == HOME / ".codex",
                         "Custom Codex home detected. Adapt the mapping before setup.")
+    if args.action == "upgrade":
+        return upgrade(receipt, current, args.approve)
     changes, conflicts = plan(config, receipt["owned"], sync)
     for path, kind, content in changes:
         print(kind.upper(), path, "-> " + content if kind == "link" else "")
@@ -350,7 +494,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "apply", "doctor", "sync", "uninstall"])
+    parser.add_argument("action", choices=["plan", "apply", "doctor", "sync", "uninstall", "upgrade"])
     parser.add_argument("--clients", nargs="+", choices=CLIENTS)
     parser.add_argument("--project")
     parser.add_argument("--collaboration", action="store_true")
@@ -358,6 +502,7 @@ def main():
     parser.add_argument("--install-missing", nargs="+", choices=CLIENTS,
                         help="Preview or install missing CLIs and check versions for these clients only")
     parser.add_argument("--watch-claude", action="store_true")
+    parser.add_argument("--approve", metavar="DIGEST", help="Apply this exact upgrade preview")
     parser.add_argument("--confirm", action="store_true", help="Execute uninstall after preview")
     args = parser.parse_args()
     os.umask(0o077)

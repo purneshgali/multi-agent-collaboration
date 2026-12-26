@@ -1,10 +1,10 @@
 # Set up the user’s agents
 
-Follow these steps when the user asks for setup. For questions and reviews, stay read-only. Keep personal files, credentials and session records out of both the kit and the user’s repository.
+Follow these steps when the user asks for setup or an upgrade. For questions and reviews, stay read-only. Keep personal files, credentials and session records out of both the kit and the user’s repository.
 
 ## Choose a release before setup
 
-For a new setup, use the most recently published stable release. Use the newest pre-release only if no stable release exists. If the user requested a specific release, use that version. For checks or removal, use the original setup folder and skip release selection.
+For a new setup or upgrade, use the most recently published stable release. Use the newest pre-release only if no stable release exists. If the user requested a specific release, use that version. For checks or removal, use the last successfully installed release and skip release selection.
 
 To find the default tag, run this with `python3 -I`. It checks every page of GitHub releases and ignores drafts.
 
@@ -31,7 +31,18 @@ print(max(stable or published, key=lambda r: r["published_at"])["tag_name"])
 
 1. Set `TAG` to the selected tag and `KIT` to a new folder outside the user’s project. Run `git clone --depth 1 --branch "$TAG" https://github.com/purneshgali/multi-agent-collaboration.git "$KIT"`.
 2. In that folder, verify that `git rev-parse HEAD` matches `git rev-parse --verify "refs/tags/$TAG^{commit}"`. If selection, cloning or verification fails, stop and explain why. Never fall back to `main`.
-3. Report the tag and commit. Open `AGENTS.md` in the verified checkout and go directly to **Check the machine**. Use only that checkout’s instructions, tests and scripts for the rest of setup.
+3. Report the tag and commit. Use only the verified checkout’s instructions, tests and scripts from here on. In its `AGENTS.md`, go to **Upgrade an existing setup** for updates or **Check the machine** for new setups. If the selected release lacks upgrade support, stop. Never reinstall to upgrade.
+
+## Upgrade an existing setup
+
+Start with **Choose a release before setup** unless you already verified the target. Keep the current setup folder. Ask the user to pause other work with the helpers during the upgrade.
+
+1. Review the changes and run the offline tests below from the verified checkout. Stop on failure. Run `python3 -I scripts/workspace.py upgrade` to preview. It reads the saved options. Never pass setup options or run `uninstall`.
+2. Show the installed and target versions and every proposed change. Older receipts, including v0.1.0, have no version. Report it as unknown. Stop on a downgrade, missing receipt or conflict. Explain which files need attention. Preserve edits and ask before resolving differences. Preview again after any change.
+3. If updates are available, wait for approval. Use the exact value printed after `--approve` in `python3 -I scripts/workspace.py upgrade --approve "$DIGEST"`. Never reuse approval after the preview changes.
+4. Run `python3 -I scripts/workspace.py doctor` from the new checkout. Report the result and the private backup location. Keep this checkout for future checks. [Verify the selected apps](docs/verification.md) in fresh chats.
+
+The installer backs up affected files and the receipt before writing. If its checks fail, it tries to restore only files that still match what it wrote. If interrupted or unable to restore a file, stop and compare the private backup with the live files before taking further action.
 
 ## 1. Check the machine
 

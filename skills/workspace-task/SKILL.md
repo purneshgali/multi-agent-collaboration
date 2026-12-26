@@ -1,7 +1,11 @@
 ---
 name: workspace-task
-description: Use when the user asks to create a Git worktree or continue a task in an existing local branch’s worktree.
+description: Use to update the Multi-Agent Collaboration setup, create a Git worktree or continue a task in an existing worktree.
 ---
+
+For a setup upgrade, read https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md and follow **Upgrade an existing setup**. Preview changes and wait for approval. Never uninstall to upgrade. Skip the worktree steps below.
+
+## Git worktrees
 
 Read the project instructions. Check Git status, branches, registered worktrees and ownership. Find the primary checkout in the first entry of `git worktree list --porcelain`.
 

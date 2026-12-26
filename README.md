@@ -10,6 +10,12 @@ Paste this into a local agent that can read files and run commands.
 
 > Read https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to select the latest stable release. Use the latest pre-release only if there’s no stable release. Follow the selected release’s setup guide. Ask which agents I use and what I want to share. Show me the plan and wait for approval. Then apply it, check each app and explain how to undo setup.
 
+## Update an existing setup
+
+> Update my Multi-Agent Collaboration setup. Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md and show me the changes before applying them.
+
+Updates preserve your instructions, personal skills and settings. If you edited a bundled file, the upgrade stops so you can review it. Keep the setup folder until the update succeeds.
+
 ## Which agents can I use?
 
 **Shared files.** You can set up other agents manually. [OpenCode](https://opencode.ai/docs/skills/) and [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) can read skills from `.agents/skills/`. Try the [presentation skill](examples/decision-slides/SKILL.md) in a [shared project](docs/workspace.md#other-agents).

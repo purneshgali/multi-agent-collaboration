@@ -38,7 +38,9 @@ Check the app’s documentation before changing files. We confirmed that OpenCod
 
 The installer preserves existing shared instructions. If an app already has its own instructions or a skill with the same name, compare the files and ask which content to share. Back up originals privately before any approved move. Keep app-specific rules and permissions separate. Avoid circular imports. Never replace a populated folder with a link.
 
-Setup copies the bundled skills into the shared folder. Updating the kit leaves those copies alone. A newer kit may report differences as conflicts. Use the original kit to check an older installation. Review differences before replacing anything.
+Setup copies the bundled skills and helpers. Downloading a release leaves those copies alone. To [upgrade](../AGENTS.md#upgrade-an-existing-setup), use the new release’s installer. It checks the saved hashes and updates only unchanged files it installed. Personal and project instructions, custom skills, agent preferences, sessions and worktrees stay in place. Manual setups and vendor app updates are separate.
+
+The private installation record is in `~/.agents/.workspace/installation.json`. Backups stay in `~/.agents/.workspace/backup-*/` after upgrades and removal. Keep them private.
 
 ## Keep Claude in sync
 
