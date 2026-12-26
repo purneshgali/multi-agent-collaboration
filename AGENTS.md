@@ -4,7 +4,7 @@ Follow these steps when the user asks for setup. For questions and reviews, stay
 
 ## 1. Check the machine
 
-Read [where files go](docs/workspace.md#where-to-edit), the installer and the skills you plan to install. Check the OS, Python 3.9+, Git 2.31+, symbolic links, installed apps and any custom settings folders. Inspect existing instructions and links for conflicts. Leave credentials and chat histories alone.
+Check [where files go](docs/workspace.md#where-to-edit). Read the installer and the skills you plan to install. Check the OS, Python 3.9+, Git 2.31+, symbolic links, installed apps and any custom settings folders. Inspect existing instructions and links for conflicts. Leave credentials and chat histories alone.
 
 Run the offline tests from the kit root. Stop if any fail.
 
@@ -23,7 +23,9 @@ Group unanswered questions in one short message.
 
 ## 3. Show the plan
 
-Choose only the requested clients and options. This example shares files across three apps and sets up Claude to receive requests.
+Any local agent with file and terminal access can guide setup. The installer accepts only `codex`, `claude` and `agy`. For [other agents](docs/workspace.md#other-agents), check which files they can read. If none of the three built-in clients are selected, follow that guide through verification and skip the installer steps below.
+
+For built-in clients, preview only the requested options. This example shares files across three apps and sets up Claude to receive requests.
 
 ```sh
 python3 -I scripts/workspace.py plan --clients codex claude agy --collaboration --install-missing claude --example-slides
@@ -49,9 +51,4 @@ After approval, repeat the exact command with `apply` in place of `plan`. If it 
 - For automatic Claude sync, [load the job](docs/workspace.md#keep-claude-in-sync).
 - For automation, [check sign-in and save defaults](docs/collaboration.md) for each receiver.
 
-```sh
-python3 -I scripts/workspace.py doctor
-python3 -I scripts/workspace.py plan
-```
-
-Expect no pending file changes. [Test each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.
+[Check each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.

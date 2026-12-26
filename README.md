@@ -1,29 +1,30 @@
 # Multi-Agent Collaboration
 
-Use the same instructions and skills in Codex, Claude Code and Antigravity. Start a draft in one app, ask another agent for a second opinion, then let a third finish it in the same folder.
+Write your instructions and skills once and reuse them across local AI agents. Ask one agent to check another’s work, then pick up the task in the same folder.
 
 **Beta · Not actively maintained.** Try it in a spare folder first.
 
 ## Get started
 
-Paste this into any of the three agents on your computer.
+Paste this into a local agent that can read files and run commands.
 
-> Clone https://github.com/purneshgali/multi-agent-collaboration into a separate folder and read its AGENTS.md. Ask which apps I use and what I want to share. Show me the changes before installing anything. Once I approve, set it up, test each app and show me how to undo it.
+> Clone https://github.com/purneshgali/multi-agent-collaboration into a separate folder and read its AGENTS.md. Ask which agents I use and what I want to share. Show me what will change, then wait for approval. Set up the supported features, check each app and show me how to undo the changes.
 
-Keep one copy of your instructions and skills in `~/.agents/`. Edit a skill once, then open a fresh chat in any connected app. For new skills, Claude needs [automatic or manual sync](docs/workspace.md#keep-claude-in-sync).
+## Which agents can I use?
 
-## How it works
+**Shared files.** You can set up other agents manually. [OpenCode](https://opencode.ai/docs/skills/) and [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) can read skills from `.agents/skills/`. Try the [presentation skill](examples/decision-slides/SKILL.md) in a [shared project](docs/workspace.md#other-agents).
+
+**Built-in setup and automation.** The installer supports Codex, Claude Code and Antigravity. All three can review your work. Automated handoffs require one of these agents on each end. The sender needs permission to run Python. The receiver needs its command-line tool (CLI) installed and signed in.
 
 ```mermaid
 flowchart TB
-  C["Claude Code"]:::client
-  X["Codex"]:::client
-  A["Antigravity"]:::client
-  C --> S["Shared instructions<br/>and skills"]:::shared
-  X --> S
+  A["Codex, Claude Code<br/>and Antigravity"]:::client
+  B["Other local agents<br/>e.g. OpenCode, Copilot"]:::client
+  B --> S["Shared instructions<br/>and skills"]:::shared
   A --> S
-  S --> R["Review<br/>Share selected text<br/>Follow up in the same chat"]:::action
-  S --> H["Handoff<br/>Share a brief<br/>Keep the same folder"]:::action
+  A --> T["Optional CLI automation"]:::shared
+  T --> R["Review selected text<br/>and ask follow-up questions"]:::action
+  T --> H["Hand off a brief<br/>and keep the same folder"]:::action
   classDef client fill:#183252,stroke:#183252,color:#fff
   classDef shared fill:#E5F6F1,stroke:#237765,color:#124A40
   classDef action fill:#EEF2FF,stroke:#586CA3,color:#20365F
@@ -32,15 +33,19 @@ flowchart TB
 ## Try it on a proposal
 
 - **“Ask Claude which claims lack evidence.”** Claude reviews the text you agree to share in a fresh session.
-- **“Ask Claude to explain its second point.”** Continue the same review.
-- **“Let Antigravity finish the draft.”** The first agent stops editing. Antigravity gets a brief and access to the working folder. Sharing the original conversation is optional and off by default.
+- **“Ask Claude to explain its second point.”** Continue that review.
+- **“Let Antigravity finish the draft.”** The first writer pauses. Antigravity gets a brief and access to the folder. The helper shares earlier messages only with your approval.
 
-A second opinion helps when you want someone to challenge an assumption. For a typo, stick with one agent. Each request can use quota and send material to another provider.
+A second opinion helps challenge an assumption. For a typo, stick with one agent. Each request can use quota and send material to another provider.
 
-## Where it works
+## Before you install
 
-- **Setup** requires Python 3.9+ and Git 2.31+. We tested local desktop apps and terminals on macOS, and fresh command-line installs on Linux ARM64.
-- **Shared files** work in local apps on the same computer without installing every command-line tool. This setup doesn’t cover web, mobile, remote sessions or native Windows.
-- **Automated requests** need a signed-in command-line tool (CLI) for the receiving agent. The sender needs permission to run Python. The session may appear only in the terminal.
+- Setup requires Python 3.9+ and Git 2.31+. We tested the three built-in integrations on macOS and fresh CLI installs on Linux ARM64.
+- Apps share files on the same computer. This setup doesn’t cover web, mobile, remote sessions or native Windows. Automated sessions may appear only in the terminal.
+- Edit a shared skill once and open a new chat. Claude needs [sync](docs/workspace.md#keep-claude-in-sync) for new skill folders.
 
-[Setup guide](AGENTS.md) · [Shared skills](docs/workspace.md) · [Reviews and handoffs](docs/collaboration.md) · [Check your setup](docs/verification.md) · [Uninstall](docs/verification.md#remove-the-installation)
+[Setup guide](AGENTS.md) · [Shared files](docs/workspace.md) · [Automation](docs/collaboration.md) · [Checks and removal](docs/verification.md)
+
+## Contributing
+
+Fork the repository and open a pull request. The maintainer reviews and merges changes. Keep personal files and session data out of submissions.

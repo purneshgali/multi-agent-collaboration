@@ -4,7 +4,7 @@ A **review** gives another agent the text you choose to share. A **handoff** let
 
 ## Sign in
 
-Install the helpers with `--collaboration`. The sending app needs permission to run Python locally. Check each receiver’s CLI version and sign-in. Let the user finish login directly with the provider. Never collect login codes.
+Install the helpers with `--collaboration`. Only the three clients below can receive automated requests. The sending app needs permission to run Python locally. A handoff also requires a supported sender and a verified session ID. Check each receiver’s CLI version and sign-in. Let the user finish login directly with the provider. Never collect login codes.
 
 | Receiver | Sign in if needed | Check |
 | --- | --- | --- |
@@ -27,33 +27,23 @@ python3 -I "$agent" configure claude "$MODEL_ID" "$EFFORT"
 printf '%s\n' 'Which claim needs evidence?' | python3 -I "$agent" ask claude --dry-run
 ```
 
-Repeat for the other selected agents. Use `--replace` only for an approved change. Status shows installed tools and saved choices. Verify login, quota and model access with an approved sample request.
+Repeat for the other selected agents. Use `--replace` only for an approved change. Status shows installed tools and saved choices. Use the [first live request](verification.md#check-optional-collaboration) to verify access.
 
 ## Choose a command
 
-Work in the task folder. Run `python3 -I "$agent"` followed by one command below. Send the question or brief through standard input. Add `--dry-run` to preview a review, question, follow-up or handoff. Check the exit status and each JSON result.
+Work in the task folder. Send the request through standard input. Use `--dry-run` to preview it. Check the exit status and each JSON result.
 
-| Command | What happens |
+| Goal | Follow these instructions |
 | --- | --- |
-| `review claude agy` | Two fresh, independent reviews run in parallel. |
-| `ask codex` | Start a new conversation for a second opinion. |
-| `follow HANDLE` | Continue the same review or discussion. |
-| `list` or `show HANDLE` | Find a task in this folder or get the command to resume a handoff. |
-| `handoff agy --source claude` | Start Antigravity in Claude’s folder with read-only access. |
-| `handoff codex --source agy --edit` | Let Codex make the changes the user approved. |
+| Get a fresh review or second opinion, or return to the same discussion | [Review and follow-up commands](../skills/workspace-consult/SKILL.md) |
+| Let another agent continue in the same folder | [Handoff commands and permissions](../skills/workspace-handoff/SKILL.md#transfer-the-task) |
+| Read approved messages from before a handoff | [Conversation lookup](../skills/workspace-handoff/SKILL.md#look-up-earlier-messages) |
 
-`HANDLE` is the local task reference returned by the helper. Match the task and agent before resuming. The folder, Git branch and commit must still match. Follow-ups also require the same model and effort. If several tasks fit, ask the user.
+A task reference (`HANDLE`) is tied to the folder and, in Git, the branch and commit. For a follow-up on the same commit, include any uncommitted edits the reviewer needs to see. Start a new review after a commit. For a handoff, keep one writer active. The helper locks the folder only while it sends the request.
 
-Reviewers start in an empty folder. Include the relevant text, evidence or diff, up to 40,000 characters. A file path alone won’t work. Include any approved updates when following up. See [review examples](../skills/workspace-consult/SKILL.md).
+## Resume a handoff
 
-## Hand off a task
-
-1. Pause the sender. Verify the folder, branch, pending changes and ownership. Keep one writer at a time.
-2. Use the current source session ID. If you cannot verify it, stop automated transfer and offer to share a brief manually.
-3. Send up to 12,000 characters covering the goal, decisions, files to preserve, checks and next step. Keep history off unless separately approved.
-4. Check `accepted`, errors and the actual files. If interrupted, check for a live session or edits before retrying. The helper’s lock covers dispatch only.
-
-Resume from the same folder using the returned command. Interactive sessions use the client’s normal permissions.
+If the sender cannot verify its current session ID, offer to share a brief manually. After a handoff, resume from the original folder using the returned command. Interactive sessions use the client’s normal permissions.
 
 | Client | Current session | Resume a handoff |
 | --- | --- | --- |
@@ -63,9 +53,7 @@ Resume from the same folder using the returned command. Interactive sessions use
 
 ## Optional conversation access
 
-By default the receiver gets a brief and a source reference. Use `--history` only when the user approves sharing the filtered conversation with that recipient. Use a brief alone for sensitive or mixed conversations. Filtering can miss secrets.
-
-History requires the live sender’s session ID. If you supply an ID through `--session` alone, the receiver gets just the brief and reference. Check `history_available` before promising access. See [handoff and lookup examples](../skills/workspace-handoff/SKILL.md).
+History requires the live sender’s session ID. A manually supplied ID alone can only send a brief and reference. Filtering can miss secrets. Follow the [handoff skill](../skills/workspace-handoff/SKILL.md) for consent and lookup steps.
 
 ### Technical details
 

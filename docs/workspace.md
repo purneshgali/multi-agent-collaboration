@@ -13,13 +13,26 @@ Keep one source for each kind of content. The installer expects standard client 
 
 Keep backups, local paths and session data out of Git. If a subfolder has its own instructions, tell agents when to read them in the project’s `AGENTS.md`. Apps load nested instructions differently.
 
-### How apps find these files
+### Built-in integrations
 
 | App | Personal instructions | Project instructions and skills |
 | --- | --- | --- |
 | [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | `~/.codex/AGENTS.md` links to the shared file. | Reads `AGENTS.md` and [shared skill folders](https://learn.chatgpt.com/docs/build-skills). |
 | [Claude Code](https://code.claude.com/docs/en/memory) | `~/.claude/CLAUDE.md` links to the shared file. | `CLAUDE.md` imports `@AGENTS.md`. The project’s `.claude/skills` links to `../.agents/skills`. |
 | [Antigravity](https://antigravity.google/docs/customization-discovery/) | `~/.gemini/GEMINI.md` links to the shared file. | Reads `AGENTS.md` and shared skill folders. Check for another skill with the same name. |
+
+## Other agents
+
+Check the app’s documentation before changing files. We confirmed that OpenCode found the example skill in both folders. The Copilot example follows its documentation. Check that your app can run the skill and read its supporting files.
+
+| Agent | What you can share |
+| --- | --- |
+| OpenCode | Use the project’s [`AGENTS.md`](https://opencode.ai/docs/instructions/) and [skills](https://opencode.ai/docs/skills/) in `.agents/skills/` or `~/.agents/skills/`. Its own global instructions normally live in `~/.config/opencode/AGENTS.md`. |
+| GitHub Copilot | In VS Code, use [project instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions) in `AGENTS.md`. Copilot also documents [project and personal skill folders](https://docs.github.com/en/copilot/concepts/customizations/agent-skills). |
+
+1. Start with a folder both apps can open. Check which instruction files and skill folders each reads. Support for project instructions doesn’t imply support for `~/.agents/AGENTS.md`.
+2. Show the user what each app will see. With approval, reuse the shared files or add one portable skill, such as [decision-slides](../examples/decision-slides/SKILL.md), to the project’s `.agents/skills/`. Preserve its entire folder. Record manual changes for removal.
+3. [Check the result](verification.md#check-shared-files) in each app. Keep unsupported features out of the setup. Shared files alone don’t enable automated reviews, handoffs or access to earlier chats.
 
 ## Existing files
 
@@ -62,20 +75,8 @@ Sharing a skill doesn’t grant access to plugins, accounts or export tools. Pro
 
 ## Git worktrees
 
-For writing or research, use the agreed folder. Both agents need access to it. In Git, the helper uses the checkout root.
+For writing or research, use the agreed folder. For Git tasks, follow the [worktree skill](../skills/workspace-task/SKILL.md) to create or reuse a checkout. Any agent with permission to run Git can work in that checkout.
 
-1. Check project instructions, status, branches, registered worktrees and the primary checkout. Confirm task ownership. Preserve staged, unstaged and untracked changes.
-2. **Continue** an existing local branch in its registered checkout. If it has none, the helper attaches one. Stop if ownership is unclear.
-3. **Start** a new branch from an agreed local reference or commit. Fetch only with permission. New worktrees inherit project instructions and skills only if the base commit contains them.
-4. Check the returned path, branch, commit and pending changes. Read the new checkout’s instructions. Keep app startup separate.
-
-Run one of these examples from the repository. Substitute the agreed branch and base.
-
-```sh
-python3 -I "$HOME/.agents/skills/workspace-task/scripts/worktree.py" new feat/invoices --base origin/main
-python3 -I "$HOME/.agents/skills/workspace-task/scripts/worktree.py" continue feat/invoices
-```
-
-The default is a sibling folder such as `store-worktrees/feat--invoices` beside `store/`. For another external location, add `--root` with its absolute path. For worktrees inside the repository, follow the project’s own procedure and verify Git ignores the folder. Desktop buttons may use different locations.
-
-The helper serializes worktree changes. On an error, inspect partial branches and folders before retrying. Never force a switch, reset or clean the original checkout.
+- New worktrees inherit project instructions and skills only when the base commit contains them.
+- The helper creates worktrees outside the repository. If the project keeps them inside, follow its own procedure and verify Git ignores the folder.
+- Desktop worktree buttons may use different locations. Check the path before handing off work.
