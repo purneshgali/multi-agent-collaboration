@@ -1,6 +1,6 @@
 # Reviews, follow-ups and handoffs
 
-A **review** gives another agent the text you choose to share. A **handoff** lets another agent continue in the same folder. Both run through the receiving agent’s command-line tool (CLI). The session may only appear in the terminal.
+A **review** gives another agent the text you choose to share. A **handoff** lets another agent continue in the same folder with read-only access unless you explicitly allow edits. Both run through the receiving agent’s command-line tool (CLI). The session may only appear in the terminal.
 
 ## Sign in
 
@@ -32,6 +32,8 @@ Repeat for the other selected agents. Use `--replace` only for an approved chang
 ## Choose a command
 
 Run these commands from the task folder. For reviews, questions and handoffs, pass the brief through standard input and preview with `--dry-run`. Check the exit status and each JSON result.
+
+A review or follow-up can include up to 40,000 characters, counting the question and the approved text or diff together. The reviewer starts in an empty folder. If the change is too large, agree on which parts to send and report what the review covered.
 
 | Goal | Follow these instructions |
 | --- | --- |

@@ -62,8 +62,8 @@ python3 -I -B -m unittest discover -s tests -v
 
 Use the checks above to propose the smallest setup that meets the request. Group unanswered questions in one short message. Skip options that don’t apply.
 
-- Which desktop apps and terminals should share instructions and skills? Which existing files can they share? Start with personal files and optionally one project.
-- Should agents review or take over work? Which ones should receive requests? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Leave conversation history off by default.
+- Explain that the installer links the selected apps to shared instructions and skills in `~/.agents/`, even for reviews alone. Confirm which apps and files to include. Offer project files only if relevant.
+- Which agents should receive reviews or handoffs? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Handoffs start read-only. Require separate approval for edits and for sharing conversation history.
 - On macOS, ask whether Claude Code or Antigravity should be able to request Codex Computer Use. If yes, include Codex and `--collaboration`. Explain that a dedicated local chat retains its context and app permissions.
 - For Claude on macOS, offer [automatic or manual sync](docs/workspace.md#keep-claude-in-sync). Explain the background job before enabling it.
 - If the user wants a sample skill, offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
