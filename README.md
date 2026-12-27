@@ -2,19 +2,11 @@
 
 Let Claude Code, Codex, and Antigravity talk to each other from your preferred desktop app. Use each agent for what it does best without switching apps.
 
-## Setup
-
-Paste this into the agent you already use. You don’t need a separate collaboration app.
-
-> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up Multi-Agent Collaboration for me. Ask which agents I want to connect and what they can share. Show me your plan and wait for my approval, then set everything up and check that the agents can work together.
-
-Your agent checks what’s already installed and, with your approval, installs any missing command-line tools for the agents you choose. Basic setup can take **five minutes or less** if the tools are already in place. Downloads, sign-in, and checks in each app can take longer.
-
-Any local agent with access to GitHub, your files, and a terminal can do this. For example, Codex can connect Claude Code and Antigravity without joining the workflow.
+[Ask your agent to set this up →](#setup)
 
 ## Examples
 
-- **Code review.** Ask Codex and Gemini (through Antigravity) to review a feature you built in Claude Code.
+- **Code review.** Ask Claude Code and Gemini (through Antigravity) to review a feature you built in Codex.
 - **Research.** Have Gemini flag claims in your notes that need more evidence, then ask Claude to turn the notes into a [presentation outline](examples/decision-slides/SKILL.md).
 - **Computer Use.** From Claude Code or Antigravity, ask Codex to try a checkout flow in your browser.
 
@@ -27,31 +19,40 @@ Any of the three agents can coordinate a review. If you start in Codex, you can 
 ```mermaid
 flowchart TD
   A["Codex writes the code"]
-  A --> B["Claude reviews the code"]
-  A --> C["Gemini reviews the code"]
-  B --> D["Codex checks both reviews"]
+  A --> B["Claude reviews it"]
+  A --> C["Gemini reviews it"]
+  B --> D["Codex fixes issues,<br/>runs tests and reports<br/>back to you"]
   C --> D
-  D --> E["Codex fixes issues,<br/>runs tests and replies<br/>in your original chat"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
 If you want the same review process for every feature, save it as a [shared skill](docs/workspace.md#make-a-skill-portable) and specify what code the agents can share.
 
-### Asking Codex to use your browser or desktop apps
+### Codex Computer Use from Claude Code or Antigravity
 
-On macOS, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once and leave Codex open. You can then request Computer Use from Claude Code or Antigravity without providing a session ID.
+While you’re working in Claude Code or Antigravity, you can ask Codex to check something in your browser or a desktop app. The answer comes back to the same chat.
 
 > Ask Codex to open the reports page with Computer Use and tell me which export formats are available.
 
 ```mermaid
 flowchart TD
-  A["Claude or Antigravity<br/>sends your request to<br/>your saved Codex chat"]
-  A --> B["Codex uses the browser<br/>or desktop app"]
-  B --> C["Claude or Antigravity<br/>returns the result<br/>in your original chat"]
+  A["You ask for help in<br/>Claude or Antigravity"]
+  A --> B["Codex checks your app<br/>with Computer Use"]
+  B --> C["You get the result<br/>in the same chat"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-Codex may ask you to approve access to an app. The dedicated chat keeps its own conversation history and permissions.
+## Setup
+
+Paste this into the agent you already use. You don’t need a separate collaboration app.
+
+> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up Multi-Agent Collaboration for me. Ask which agents I want to connect and what they can share. Show me your plan and wait for my approval, then set everything up and check that the agents can work together.
+
+Your agent checks what’s already installed and, with your approval, installs any missing command-line tools for the agents you choose. Basic setup can take **five minutes or less** if the tools are already in place. Downloads, sign-in, and checks in each app can take longer.
+
+Any local agent with access to GitHub, your files, and a terminal can do this. For example, Codex can connect Claude Code and Antigravity without joining the workflow.
+
+For Computer Use on macOS, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once and keep Codex open. That chat retains its history and permissions. Codex may ask you to approve access to an app.
 
 ## How the agents communicate
 
