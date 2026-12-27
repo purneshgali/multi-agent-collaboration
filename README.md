@@ -2,6 +2,8 @@
 
 This project lets Claude Code, Codex, and Antigravity talk to each other from your preferred desktop app. The agent you’re working with can ask the others for help and share their replies in the same chat.
 
+You don’t need a separate collaboration app. If Python, Git, and your agents’ command-line tools are already installed, [your agent can handle basic setup](#setup) in **five minutes or less**.
+
 ## Examples
 
 - **Code review.** Ask Codex and Gemini (through Antigravity) to review a feature you built in Claude Code.
@@ -45,13 +47,15 @@ Codex may ask you to approve access to an app. The dedicated chat keeps its own 
 
 ## Setup
 
-Paste this into a local agent that can read files and run commands.
+Paste this into any local agent that can access GitHub, edit files, and run commands. For example, you can ask Codex to connect Claude Code and Antigravity without adding Codex to the setup.
 
-> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up reviews and handoffs using the recommended release. Ask me which agents I use, what I want to share, and whether I want Computer Use. Show me the plan and wait for my approval before making changes. Once you’ve set it up, check each app and explain how to undo the changes.
+> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md and use the recommended release. Ask which agents I want to connect, what they can share, and whether I want reviews, handoffs, or Computer Use. Show me the plan and wait for my approval, then run the setup, check each app, and explain how to undo it.
+
+The five-minute estimate covers creating shared files and configuring the helpers. Installing missing tools, signing in, resolving conflicts, and testing each app can take longer.
 
 ## How the agents communicate
 
-A local Python script connects the agents through their [command-line tools (CLIs)](docs/collaboration.md#sign-in). During setup, your agent can install missing tools and save your model preferences. You’ll need to sign in to each CLI you use, and requests may count toward your account limits.
+A local Python script connects the agents through their [command-line tools (CLIs)](docs/collaboration.md#sign-in). Your agent can install missing CLIs with your approval and save your model preferences. You sign in directly with each provider, and requests may count toward your account limits.
 
 - **Reviews** run in fresh, read-only sessions. Reviewers can see the text or code you approve, but they can’t browse the web.
 - **Follow-ups** use the reviewer’s saved session ID. While you’re in the same folder and on the same commit, you can say “Ask Claude how it would fix the second issue it found.”

@@ -1,6 +1,10 @@
 # Set up the user’s agents
 
-Follow these steps when the user asks for setup or an upgrade. For questions and reviews, stay read-only. Keep personal files, credentials and session records out of both the kit and the user’s repository.
+Any local agent with access to GitHub, the user’s files and a terminal can run setup for the others. You don’t need to be one of the agents the user wants to connect. For example, Codex can set up Claude Code and Antigravity with `--clients claude agy`.
+
+When the user asks for setup or an update, run the commands yourself. Reuse the user’s answers, group remaining questions and show a plan for approval. Leave sign-in and app permissions to the user. If you can’t complete a step, explain what remains and why. For questions and reviews, stay read-only.
+
+Keep personal files, credentials and session records out of both the kit and the user’s repository.
 
 ## Choose a release before setup
 
@@ -31,7 +35,7 @@ print(max(stable or published, key=lambda r: r["published_at"])["tag_name"])
 
 1. Set `TAG` to the selected tag and `KIT` to a new folder outside the user’s project. Run `git clone --depth 1 --branch "$TAG" https://github.com/purneshgali/multi-agent-collaboration.git "$KIT"`.
 2. In that folder, verify that `git rev-parse HEAD` matches `git rev-parse --verify "refs/tags/$TAG^{commit}"`. If selection, cloning or verification fails, stop and explain why. Never fall back to `main`.
-3. Report the tag and commit. Use only the verified checkout’s instructions, tests and scripts from here on. In its `AGENTS.md`, go to **Upgrade an existing setup** for updates or **Check the machine** for new setups. If the selected release lacks upgrade support, stop. Never reinstall to upgrade.
+3. Report the tag and commit. Keep the user’s choices, including which agents to connect. Use only the verified checkout’s instructions, tests and scripts from here on. In its `AGENTS.md`, go to **Upgrade an existing setup** for updates or **Check the machine** for new setups. If the selected release lacks upgrade support, stop. Never reinstall to upgrade.
 
 ## Upgrade an existing setup
 
@@ -56,22 +60,22 @@ python3 -I -B -m unittest discover -s tests -v
 
 ## 2. Ask only what you need
 
-Group unanswered questions in one short message.
+Use the checks above to propose the smallest setup that meets the request. Group unanswered questions in one short message. Skip options that don’t apply.
 
 - Which desktop apps and terminals should share instructions and skills? Which existing files can they share? Start with personal files and optionally one project.
 - Should agents review or take over work? Which ones should receive requests? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Leave conversation history off by default.
 - On macOS, ask whether Claude Code or Antigravity should be able to request Codex Computer Use. If yes, include Codex and `--collaboration`. Explain that a dedicated local chat retains its context and app permissions.
 - For Claude on macOS, offer [automatic or manual sync](docs/workspace.md#keep-claude-in-sync). Explain the background job before enabling it.
-- Offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
+- If the user wants a sample skill, offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
 
 ## 3. Show the plan
 
-Any local agent with file and terminal access can guide setup. The installer accepts only `codex`, `claude` and `agy`. For [other agents](docs/workspace.md#other-agents), check which files they can read. If none of the three built-in clients are selected, follow that guide through verification and skip the installer steps below.
+The installer accepts only `codex`, `claude` and `agy`. For [other agents](docs/workspace.md#other-agents), check which files they can read. If none of the three built-in clients are selected, follow that guide through verification and skip the installer steps below.
 
-For built-in clients, preview only the requested options. This example shares files across three apps and sets up Claude to receive requests.
+For reviews and handoffs between Claude Code and Antigravity, preview the following plan. Substitute only the clients the user selected. Reuse installed tools and add `--install-missing` only for missing CLIs the user wants. For shared files alone, omit `--collaboration`.
 
 ```sh
-python3 -I scripts/workspace.py plan --clients codex claude agy --collaboration --install-missing claude --example-slides
+python3 -I scripts/workspace.py plan --clients claude agy --collaboration
 ```
 
 | Option | What it does |
@@ -92,7 +96,7 @@ Stop on conflicts or custom client folders. [Review existing files](docs/workspa
 After approval, repeat the exact command with `apply` in place of `plan`. If it fails, inspect what changed before trying again. Installed programs may remain.
 
 - For automatic Claude sync, [load the job](docs/workspace.md#keep-claude-in-sync).
-- For automation, [check sign-in and save defaults](docs/collaboration.md) for each receiver.
+- For reviews and handoffs, [check sign-in and save defaults](docs/collaboration.md) for each receiver. Preview each request with `--dry-run`. A preview doesn’t verify sign-in or a live response.
 - If the user chose Computer Use, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once. Give the user the setup prompt for that chat. Never register the setup agent’s own conversation by default.
 
 [Check each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.
