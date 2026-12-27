@@ -1,8 +1,16 @@
 # Multi-Agent Collaboration
 
-This project lets Claude Code, Codex, and Antigravity talk to each other from your preferred desktop app. The agent you’re working with can ask the others for help and share their replies in the same chat.
+Let Claude Code, Codex, and Antigravity talk to each other from your preferred desktop app. Use each agent for what it does best without switching apps.
 
-You don’t need a separate collaboration app. If Python, Git, and your agents’ command-line tools are already installed, [your agent can handle basic setup](#setup) in **five minutes or less**.
+## Setup
+
+Paste this into the agent you already use. You don’t need a separate collaboration app.
+
+> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up Multi-Agent Collaboration for me. Ask which agents I want to connect and what they can share. Show me your plan and wait for my approval, then set everything up and check that the agents can work together.
+
+Your agent checks what’s already installed and, with your approval, installs any missing command-line tools for the agents you choose. Basic setup can take **five minutes or less** if the tools are already in place. Downloads, sign-in, and checks in each app can take longer.
+
+Any local agent with access to GitHub, your files, and a terminal can do this. For example, Codex can connect Claude Code and Antigravity without joining the workflow.
 
 ## Examples
 
@@ -45,17 +53,9 @@ flowchart TD
 
 Codex may ask you to approve access to an app. The dedicated chat keeps its own conversation history and permissions.
 
-## Setup
-
-Paste this into any local agent that can access GitHub, edit files, and run commands. For example, you can ask Codex to connect Claude Code and Antigravity without adding Codex to the setup.
-
-> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md and use the recommended release. Ask which agents I want to connect, what they can share, and whether I want reviews, handoffs, or Computer Use. Show me the plan and wait for my approval, then run the setup, check each app, and explain how to undo it.
-
-The five-minute estimate covers creating shared files and configuring the helpers. Installing missing tools, signing in, resolving conflicts, and testing each app can take longer.
-
 ## How the agents communicate
 
-A local Python script connects the agents through their [command-line tools (CLIs)](docs/collaboration.md#sign-in). Your agent can install missing CLIs with your approval and save your model preferences. You sign in directly with each provider, and requests may count toward your account limits.
+A local Python script connects the agents through their [command-line tools (CLIs)](docs/collaboration.md#sign-in). You sign in directly with each provider, and requests may count toward your account limits.
 
 - **Reviews** run in fresh, read-only sessions. Reviewers can see the text or code you approve, but they can’t browse the web.
 - **Follow-ups** use the reviewer’s saved session ID. While you’re in the same folder and on the same commit, you can say “Ask Claude how it would fix the second issue it found.”
