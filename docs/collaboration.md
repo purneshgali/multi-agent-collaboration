@@ -44,13 +44,17 @@ A task reference (`HANDLE`) is tied to the folder and, in Git, the branch and co
 
 ## Ask Codex desktop
 
-On macOS, enable collaboration with Codex and sign in to a CLI that supports [codex queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue). The sending app needs permission to run the helper and read local Codex session data.
+On macOS, enable collaboration with Codex and sign in to a Codex CLI that supports [codex queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue). The sending app needs permission to run the helper and read local Codex session data.
 
-1. Start a dedicated local Codex chat. Ask for its thread ID and keep Codex open. Requests use that chat’s model, context and permissions.
-2. In Claude Code or Antigravity, give the thread ID, the page or app to check and the actions you allow. Use a short, non-sensitive brief. It appears in process arguments or a desktop link.
-3. Follow the [desktop commands](../skills/workspace-consult/SKILL.md#codex-desktop) to preview the request, get approval and return the answer. For an unsent draft, let the user review and send it in Codex.
+**Connect once.** After setup or upgrade, open a new local chat in Codex desktop. Give it this prompt.
 
-The helper uses the thread ID and a hash of the request to find its final answer. If the history format changes or access is blocked, check Codex directly. Never grant unrestricted access to chats.
+> Save this chat for Computer Use requests from my other agents. Run `python3 -I ~/.agents/.workspace/agent.py desktop-setup` here and confirm it worked.
+
+If the first message isn’t available yet, finish that turn and repeat the setup request in the same chat. Codex saves its own thread ID and a message ID in `~/.agents/.workspace/sessions/desktop.json`. Keep Codex open and reserve that chat for these requests. It keeps its context, model and permissions.
+
+**From Claude Code or Antigravity**, ask Codex to use Computer Use. Specify the app or page and allowed actions. The [shared skill](../skills/workspace-consult/SKILL.md#codex-desktop) sends the request and waits for its answer. You don’t need to supply a session ID. Keep requests short and non-sensitive because the text appears in local process arguments.
+
+If the saved chat can’t be verified, stop. Never guess another chat. To switch, ask the new Codex chat to run `desktop-setup --replace` with the same helper. To forget the connection, use `desktop-setup --clear`. Neither command deletes conversations or changes app permissions.
 
 ## Resume a handoff
 

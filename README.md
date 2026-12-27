@@ -4,42 +4,46 @@
 
 Start a task in one desktop app. Bring in the other agents for what they do best. Get the result in your original chat.
 
+Here are a few examples of what you can do.
+
 - **Code.** Build a feature in Claude and ask Codex and Gemini to review it.
 - **Research.** Ask Gemini to check your notes for missing evidence, then have Claude draft a [presentation outline](examples/decision-slides/SKILL.md).
-- **Browser checks.** From Claude or Antigravity, ask Codex to test a page with Computer Use.
+- **Computer Use.** From Claude or Antigravity, ask Codex to work in a browser or desktop app.
 
-## One feature, two independent reviews
+## One request, two independent reviews
 
-Try this in Claude Code.
-
-> Add CSV export to the reports page. Have Codex and Antigravity (Gemini) review the code in parallel. Check their feedback, fix the issues you confirm, run the tests and tell me what passed.
+Any of the three agents can lead. Here’s how it works when you start in Codex.
 
 ```mermaid
 flowchart TD
-  A["Claude adds CSV export"]
-  A --> B["Codex reviews the code"]
+  A["You ask once<br/>Codex writes the code"]
+  A --> B["Claude reviews the code"]
   A --> C["Gemini reviews the code"]
-  B --> D["Claude checks both reviews"]
+  B --> D["Codex checks both reviews"]
   C --> D
-  D --> E["Claude fixes issues,<br/>runs tests and replies<br/>in your original chat"]
+  D --> E["Codex fixes issues,<br/>runs tests and replies<br/>in your original chat"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-Any of the three can lead. To repeat a workflow, save it as a [shared skill](docs/workspace.md#make-a-skill-portable) and specify what the agents can share.
+> Build this feature. Ask Claude and Gemini to review the code independently and in parallel. Check their feedback, fix the issues you confirm, run the tests and report back here.
 
-## A browser check from Claude
+To repeat a workflow, save it as a [shared skill](docs/workspace.md#make-a-skill-portable) and specify what the agents can share.
 
-> Ask Codex in thread THREAD_ID to open the Export menu on the reports page with Computer Use. Which file formats can I choose?
+## Computer Use from another app
+
+On macOS, [connect a dedicated Codex chat once](docs/collaboration.md#ask-codex-desktop). Keep Codex open. You can then ask Claude Code or Antigravity for help without looking up a session ID.
 
 ```mermaid
 flowchart TD
-  A["Claude asks Codex<br/>to check the reports page"]
-  A --> B["Codex opens the menu<br/>with Computer Use"]
-  B --> C["Claude replies<br/>“CSV and PDF”"]
+  A["Claude or Antigravity<br/>sends your request to<br/>your saved Codex chat"]
+  A --> B["Codex works in the app<br/>with Computer Use"]
+  B --> C["You get the result<br/>in your original chat"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-[Set up a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop), keep Codex open and replace `THREAD_ID` with the chat’s ID. You may need to approve app access. This macOS helper is on `main` only. The default release (v0.2.0) doesn’t include it.
+> Ask Codex to open the reports page with Computer Use and tell me which export formats are available.
+
+Codex may ask you to approve access to an app.
 
 ## Get started
 
@@ -47,7 +51,7 @@ This is a personal experiment. I don’t actively maintain it. Try it in a spare
 
 Paste this into a local agent that can read files and run commands.
 
-> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up reviews and handoffs from the recommended release. Ask which agents I use and what I want to share. Show me the plan and wait for approval. Then apply it, check each app and explain how to undo setup.
+> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up reviews and handoffs from the recommended release. Ask which agents I use, what I want to share and whether I want Computer Use. Show me the plan and wait for approval. Then apply it, check each app and explain how to undo setup.
 
 ## How it works
 

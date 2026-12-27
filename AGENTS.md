@@ -40,7 +40,7 @@ Start with **Choose a release before setup** unless you already verified the tar
 1. Review the changes and run the offline tests below from the verified checkout. Stop on failure. Run `python3 -I scripts/workspace.py upgrade` to preview. It reads the saved options. Never pass setup options or run `uninstall`.
 2. Show the installed and target versions and every proposed change. Older receipts, including v0.1.0, have no version. Report it as unknown. Stop on a downgrade, missing receipt or conflict. Explain which files need attention. Preserve edits and ask before resolving differences. Preview again after any change.
 3. If updates are available, wait for approval. Use the exact value printed after `--approve` in `python3 -I scripts/workspace.py upgrade --approve "$DIGEST"`. Never reuse approval after the preview changes.
-4. Run `python3 -I scripts/workspace.py doctor` from the new checkout. Report the result and the private backup location. Keep this checkout for future checks. [Verify the selected apps](docs/verification.md) in fresh chats.
+4. Run `python3 -I scripts/workspace.py doctor` from the new checkout. Report the result and the private backup location. Keep this checkout for future checks. [Verify the selected apps](docs/verification.md) in fresh chats. For macOS users with Codex collaboration enabled, offer [one-time Computer Use setup](docs/collaboration.md#ask-codex-desktop). Keep any existing connection.
 
 The installer backs up affected files and the receipt before writing. If its checks fail, it tries to restore only files that still match what it wrote. If interrupted or unable to restore a file, stop and compare the private backup with the live files before taking further action.
 
@@ -60,6 +60,7 @@ Group unanswered questions in one short message.
 
 - Which desktop apps and terminals should share instructions and skills? Which existing files can they share? Start with personal files and optionally one project.
 - Should agents review or take over work? Which ones should receive requests? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Leave conversation history off by default.
+- On macOS, ask whether Claude Code or Antigravity should be able to request Codex Computer Use. If yes, include Codex and `--collaboration`. Explain that a dedicated local chat retains its context and app permissions.
 - For Claude on macOS, offer [automatic or manual sync](docs/workspace.md#keep-claude-in-sync). Explain the background job before enabling it.
 - Offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
 
@@ -92,5 +93,6 @@ After approval, repeat the exact command with `apply` in place of `plan`. If it 
 
 - For automatic Claude sync, [load the job](docs/workspace.md#keep-claude-in-sync).
 - For automation, [check sign-in and save defaults](docs/collaboration.md) for each receiver.
+- If the user chose Computer Use, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once. Give the user the setup prompt for that chat. Never register the setup agent’s own conversation by default.
 
 [Check each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.

@@ -77,19 +77,124 @@ class Collaboration(unittest.TestCase):
         db = sqlite3.connect(dbfile)
         self.addCleanup(db.close)
         db.execute(
-            "CREATE TABLE thread_items(thread_id, turn_id, item_type, item_json, rollout_ordinal)"
+            "CREATE TABLE thread_items(thread_id, turn_id, item_type, item_json, rollout_ordinal, item_id)"
         )
         sid = str(uuid.uuid4())
 
         def add(turn, kind, item, thread=sid):
             db.execute(
-                "INSERT INTO thread_items VALUES (?,?,?,?,?)",
-                (thread, turn, kind, json.dumps(item), db.total_changes),
+                "INSERT INTO thread_items VALUES (?,?,?,?,?,?)",
+                (
+                    thread,
+                    turn,
+                    kind,
+                    json.dumps(item),
+                    db.total_changes,
+                    str(uuid.uuid4()),
+                ),
             )
             db.commit()
 
         add("old", "agentMessage", {"phase": "final_answer", "text": "unrelated"})
         return sid, add
+
+    @patch.object(sys, "platform", "darwin")
+    def test_register_once_and_wait_for_matching_replies(self):
+        sid, add = self.desktop_db()
+        add("setup", "userMessage", {"text": "register this chat"})
+        with patch.dict(os.environ, CODEX_THREAD_ID=sid):
+            for _ in range(2):
+                self.assertEqual(self.invoke("desktop-setup")[1], [{"status": "saved"}])
+            with self.assertRaises(ValueError):
+                self.invoke("desktop", "--computer-use", "--confirm")
+        config = self.g["DATA"] / "desktop.json"
+        self.assertEqual(config.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(set(json.loads(config.read_text())), {"session", "anchor"})
+
+        def queue(cmd, **kwargs):
+            self.assertEqual(cmd[:-1], ["codex", "queue", "--thread", sid, "--message"])
+            turn = str(uuid.uuid4())
+            add(turn, "userMessage", {"content": [{"type": "text", "text": cmd[-1]}]})
+            add(
+                turn, "agentMessage", {"phase": "final_answer", "text": Path.cwd().name}
+            )
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        with patch("subprocess.run", side_effect=queue) as run:
+            self.assertTrue(self.invoke("desktop", "--computer-use")[1][0]["preview"])
+            run.assert_not_called()
+            for folder in (self.folder, self.home):
+                os.chdir(folder)
+                _, (queued, reply) = self.invoke(
+                    "desktop", "--computer-use", "--confirm", "--wait"
+                )
+                self.assertEqual(
+                    reply,
+                    dict(
+                        status="answered", handle=queued["handle"], answer=folder.name
+                    ),
+                )
+            self.assertEqual(run.call_count, 2)
+
+    @patch.object(sys, "platform", "darwin")
+    def test_saved_chat_never_guessed_or_silently_changed(self):
+        sid, add = self.desktop_db()
+        other = str(uuid.uuid4())
+        for thread in (sid, other):
+            add("setup", "userMessage", {}, thread)
+        config = self.g["DATA"] / "desktop.json"
+        with patch("subprocess.run") as run:
+            with self.assertRaises(ValueError):
+                self.invoke("desktop-setup")
+            with self.assertRaises(ValueError):
+                self.invoke("desktop", "--computer-use", "--confirm")
+            with patch.dict(os.environ, CODEX_THREAD_ID=sid):
+                self.invoke("desktop-setup")
+            original = config.read_bytes()
+            with patch.dict(os.environ, CODEX_THREAD_ID=other):
+                with self.assertRaisesRegex(ValueError, "different chat"):
+                    self.invoke("desktop-setup")
+                self.assertEqual(config.read_bytes(), original)
+                self.invoke("desktop-setup", "--replace")
+            self.assertEqual(json.loads(config.read_text())["session"], other)
+            for args in [
+                ("--confirm",),
+                ("--computer-use", "--confirm"),
+                ("--draft", "--wait"),
+            ]:
+                with self.assertRaises(ValueError):
+                    self.invoke("desktop", *args)
+            self.assertEqual(
+                self.invoke("desktop", "--thread", sid)[1][0]["thread"], sid
+            )
+            self.assertEqual(json.loads(config.read_text())["session"], other)
+            config.write_text(json.dumps(dict(session=sid, anchor="wrong")))
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                self.invoke("desktop", "--computer-use", "--confirm")
+            self.invoke("desktop-setup", "--clear")
+            self.assertFalse(config.exists())
+            config.symlink_to(self.path)
+            with self.assertRaises(ValueError):
+                self.invoke("desktop", "--computer-use", "--confirm")
+            run.assert_not_called()
+
+    def test_desktop_setup_requires_mac_and_private_settings(self):
+        sid, add = self.desktop_db()
+        with patch.dict(os.environ, CODEX_THREAD_ID=sid):
+            with patch.object(sys, "platform", "linux"), self.assertRaisesRegex(
+                ValueError, "macOS"
+            ):
+                self.invoke("desktop-setup")
+            with patch.object(sys, "platform", "darwin"):
+                with self.assertRaisesRegex(ValueError, "verify"):
+                    self.invoke("desktop-setup")
+                add("setup", "userMessage", {})
+                self.invoke("desktop-setup")
+        (self.g["DATA"] / "desktop.json").chmod(0o644)
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "private"):
+                self.invoke("desktop", "--computer-use", "--confirm")
+            run.assert_not_called()
 
     def test_desktop_draft_needs_confirmation_and_encodes_text(self):
         from urllib.parse import parse_qs, urlparse

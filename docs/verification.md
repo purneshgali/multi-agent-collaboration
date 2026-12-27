@@ -33,6 +33,7 @@ Use a disposable folder and the [collaboration commands](collaboration.md#choose
 - **Review or second opinion.** Give each selected receiver a short note with conflicting dates. Check that it identifies the conflict. Confirm each review has a fresh session ID.
 - **Follow-up.** Ask which dates conflicted without repeating them. Check the answer and confirm the session ID stayed the same.
 - **Handoff.** Put a unique word in a sample file. Ask the receiver to read it without giving away the word. Confirm the answer, folder and unchanged file.
+- **Computer Use.** After [connecting a dedicated chat](collaboration.md#ask-codex-desktop), ask each sender to have Codex open an approved sample page and report its heading. Omit the thread ID. Verify the answer in the original app and the matching action in Codex. If blocked, check the same request handle. Never resend automatically.
 - **History.** Only with explicit approval, ask about a detail present in the sample chat but absent from the file and brief. Confirm `history_available` and the answer.
 
 Report what worked, what failed and what you skipped for each app. The [offline tests](../tests/test_collaboration.py) cover rejected requests and which messages can be shared without using account quota.
@@ -41,7 +42,7 @@ Report what worked, what failed and what you skipped for each app. The [offline 
 
 For manual changes, review your setup notes with the user and undo only approved changes. The installer tracks only files it created.
 
-For an installed setup, preview from the original kit and review the list with the user.
+If the user wants to forget the saved Codex chat, run `python3 -I ~/.agents/.workspace/agent.py desktop-setup --clear` before removal. Otherwise the setting stays with the sessions. Preview removal from the original kit and review the list with the user.
 
 ```sh
 python3 -I scripts/workspace.py uninstall
