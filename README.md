@@ -11,14 +11,14 @@ This is one example workflow. Codex takes the lead here, but any of the three ca
 > Add CSV export to the reports page. Ask Claude Code and Antigravity to review the code changes independently. Check their feedback, fix any issues you confirm, run the tests and show me the result.
 
 ```mermaid
-flowchart TB
-  C["Codex in your desktop app<br/>Builds, fixes and tests"]:::lead
-  C -->|"Code diff"| A["Claude Code<br/>Independent review"]:::reviewer
-  A -->|"Escape quotes"| C
-  C -->|"Code diff"| G["Antigravity<br/>Independent review"]:::reviewer
-  G -->|"Test empty files"| C
-  classDef lead fill:#183252,stroke:#183252,color:#fff
-  classDef reviewer fill:#E5F6F1,stroke:#237765,color:#124A40
+flowchart TD
+  U["You"] --> C["Codex in your desktop app<br/>implements the feature"]
+  C --> A["Claude reviews"]
+  C --> G["Antigravity reviews"]
+  A --> E["Codex evaluates feedback"]
+  G --> E
+  E --> R["Codex fixes issues,<br/>runs tests and returns the<br/>result in your original chat"]
+  classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
 The reviews run in parallel. Codex checks their suggestions, makes the fixes and reports the test results in your original chat.
