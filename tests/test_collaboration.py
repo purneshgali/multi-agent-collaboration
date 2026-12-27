@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -70,6 +71,131 @@ class Collaboration(unittest.TestCase):
     def fake(self, client, route, prompt, cwd, **options):
         self.calls.append((client, prompt, Path(cwd), options))
         return options.get("resume") or str(uuid.uuid4()), "ACCEPTED test"
+
+    def desktop_db(self):
+        dbfile = self.home / ".codex/thread_history_1.sqlite"
+        db = sqlite3.connect(dbfile)
+        self.addCleanup(db.close)
+        db.execute(
+            "CREATE TABLE thread_items(thread_id, turn_id, item_type, item_json, rollout_ordinal)"
+        )
+        sid = str(uuid.uuid4())
+
+        def add(turn, kind, item, thread=sid):
+            db.execute(
+                "INSERT INTO thread_items VALUES (?,?,?,?,?)",
+                (thread, turn, kind, json.dumps(item), db.total_changes),
+            )
+            db.commit()
+
+        add("old", "agentMessage", {"phase": "final_answer", "text": "unrelated"})
+        return sid, add
+
+    def test_desktop_draft_needs_confirmation_and_encodes_text(self):
+        from urllib.parse import parse_qs, urlparse
+
+        body = "Check A & B? #1 + café"
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            # workspace() only invokes Git inside a repository.
+            self.assertTrue(
+                self.invoke("desktop", "--draft", body=body)[1][0]["preview"]
+            )
+            run.assert_not_called()
+            run.return_value.returncode = 0
+            reply = self.invoke("desktop", "--draft", "--confirm", body=body)[1][0]
+            self.assertFalse(reply["sent"])
+            url = urlparse(run.call_args.args[0][-1])
+            self.assertEqual(
+                (url.scheme, url.netloc, url.path), ("codex", "threads", "/new")
+            )
+            self.assertEqual(parse_qs(url.query), {"prompt": [body]})
+
+    def test_desktop_matches_only_the_queued_turn(self):
+        sid, add = self.desktop_db()
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            args = ("desktop", "--thread", sid, "--computer-use")
+            self.assertTrue(self.invoke(*args)[1][0]["preview"])
+            run.assert_not_called()
+            run.return_value = subprocess.CompletedProcess([], 0, b"Queued", b"warning")
+            result = self.invoke(*args, "--confirm", body="Open demo")[1][0]
+            self.assertEqual(result["status"], "queued")
+            self.assertTrue(result["check_desktop"])
+            argv = run.call_args.args[0]
+            self.assertEqual(
+                argv[:-1], ["codex", "queue", "--thread", sid, "--message"]
+            )
+            self.assertIn("Use Computer Use", argv[-1])
+        handle = result["handle"]
+        self.assertNotIn("Open demo", (self.g["DATA"] / (handle + ".json")).read_text())
+        user = {"content": [{"type": "text", "text": argv[-1]}]}
+        answer = {"phase": "final_answer", "text": "sample reply"}
+        add("target", "userMessage", user, str(uuid.uuid4()))
+        add("wrong", "userMessage", {"content": [{"type": "text", "text": handle}]})
+        add("wrong", "agentMessage", answer)
+        query = ("desktop-result", handle)
+        self.assertEqual(self.invoke(*query)[1][0], {"status": "no_reply_yet"})
+        add("target", "userMessage", user)
+        add("target", "agentMessage", {"phase": "commentary", "text": "working"})
+        add("other", "agentMessage", {"phase": "final_answer", "text": "private"})
+        self.assertEqual(self.invoke(*query)[1][0], {"status": "no_reply_yet"})
+        add("target", "agentMessage", answer)
+        self.assertEqual(
+            self.invoke(*query, "--wait")[1][0],
+            {"status": "answered", "answer": "sample reply"},
+        )
+        with self.assertRaises(ValueError):
+            self.invoke("follow", handle)
+        add(
+            "target",
+            "userMessage",
+            {"content": [{"type": "text", "text": "another user"}]},
+        )
+        with self.assertRaisesRegex(ValueError, "Mixed"):
+            self.invoke(*query)
+
+    def test_desktop_rejects_bad_targets_and_never_resends(self):
+        sid, _ = self.desktop_db()
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            for thread in ("latest", "", str(uuid.uuid4())):
+                with self.assertRaises(ValueError):
+                    self.invoke("desktop", "--thread", thread, "--confirm")
+            with patch.dict(os.environ, CODEX_THREAD_ID=sid), self.assertRaises(
+                ValueError
+            ):
+                self.invoke("desktop", "--thread", sid, "--confirm")
+            with self.assertRaises(ValueError):
+                self.invoke(
+                    "desktop", "--thread", sid, "--confirm", body="password=example"
+                )
+            run.assert_not_called()
+            run.side_effect = subprocess.TimeoutExpired("codex", 20)
+            with self.assertRaisesRegex(ValueError, "Queue unconfirmed"):
+                self.invoke("desktop", "--thread", sid, "--confirm")
+            run.assert_called_once()
+
+    def test_desktop_result_wait_and_sensitive_reply(self):
+        task = {"kind": "desktop", "client": "codex"}
+        with patch.dict(self.g["HISTORY"], desktop_reply=lambda *_: None), patch(
+            "time.monotonic", side_effect=[0, 91]
+        ):
+            self.assertEqual(
+                self.g["desktop_result"](task, True), {"status": "no_reply_yet"}
+            )
+        with patch.dict(self.g["HISTORY"], desktop_reply=lambda *_: "password=example"):
+            with self.assertRaisesRegex(ValueError, "sensitive"):
+                self.g["desktop_result"](task, False)
+
+    def test_desktop_denied_history_does_not_queue(self):
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            with patch.dict(
+                self.g["HISTORY"],
+                database=unittest.mock.Mock(side_effect=PermissionError),
+            ):
+                with self.assertRaisesRegex(
+                    ValueError, "Cannot access local Codex data"
+                ):
+                    self.invoke("desktop", "--thread", str(uuid.uuid4()), "--confirm")
+            run.assert_not_called()
 
     def test_parallel_fresh_and_exact_resume(self):
         code, items = self.invoke("review", *self.clients)

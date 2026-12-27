@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,8 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
+from urllib.parse import quote, urlencode
 
 BASE = Path(__file__).resolve().parent
 API = runpy.run_path(str(BASE / "providers.py"))
@@ -308,6 +311,100 @@ def dispatch(args, client, here, body, saved):
         return dict(client=client, error=str(exc))
 
 
+def desktop(args, here):
+    check(sys.platform == "darwin", "The desktop bridge currently supports macOS.")
+    raw = sys.stdin.read(2001)
+    check(len(raw) <= 2000, "Use a brief of at most 2,000 characters.")
+    body = valid_text(raw)
+    if args.computer_use:
+        body = (
+            "Use Computer Use for this request. Respect all app permissions. "
+            "If unavailable, report that and stop. " + body
+        )
+    if args.thread is not None:
+        check(
+            UUID.fullmatch(args.thread) and args.thread != os.getenv("CODEX_THREAD_ID"),
+            "Specify a different local Codex thread by exact UUID.",
+        )
+        with HISTORY["database"](Path.home() / ".codex/thread_history_1.sqlite") as db:
+            check(
+                db.execute(
+                    "SELECT 1 FROM thread_items WHERE thread_id=? AND item_type='agentMessage' LIMIT 1",
+                    (args.thread,),
+                ).fetchone(),
+                "Open the dedicated Codex chat and complete its first turn.",
+            )
+    if not args.confirm:
+        return dict(
+            action="draft" if args.draft else "queue",
+            preview=True,
+            computer_use=args.computer_use,
+            thread=args.thread,
+        )
+
+    # Both desktop entry points take arguments visible to the OS. Never use
+    # them for ordinary reviews, file contents or conversation history.
+    env = API["environment"]()
+    if args.draft:
+        url = "codex://threads/new?" + urlencode({"prompt": body}, quote_via=quote)
+        cmd = ["/usr/bin/open", "-b", "com.openai.codex", url]
+    else:
+        handle = secrets.token_hex(12)
+        message = f"Desktop request {handle}. Do not delegate. {body}"
+        cmd = ["codex", "queue", "--thread", args.thread, "--message", message]
+        task = dict(
+            handle=handle,
+            session=args.thread,
+            client="codex",
+            kind="desktop",
+            workspace=here,
+            time=datetime.now(timezone.utc).isoformat(),
+            request_hash=hashlib.sha256(message.encode()).hexdigest(),
+        )
+        store(DATA / (handle + ".json"), task)
+    try:
+        proc = subprocess.run(
+            cmd,
+            env=env,
+            cwd=Path.home(),
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        proc = None
+    if args.draft:
+        check(
+            proc and not proc.returncode, "Check the desktop app before trying again."
+        )
+        return dict(status="draft_requested", sent=False)
+    if not proc or proc.returncode:
+        raise ValueError(
+            f"Queue unconfirmed. Check the chat and desktop-result {handle} before resending."
+        )
+    return dict(status="queued", handle=handle, check_desktop=bool(proc.stderr.strip()))
+
+
+def desktop_result(task, wait):
+    check(
+        task["kind"] == "desktop" and task["client"] == "codex",
+        "Use the handle from a desktop request.",
+    )
+    deadline = time.monotonic() + (90 if wait else 0)
+    while True:
+        answer = HISTORY["desktop_reply"](Path.home(), task)
+        if answer is not None:
+            break
+        if time.monotonic() >= deadline:
+            return dict(status="no_reply_yet")
+        time.sleep(2)
+    check(
+        isinstance(answer, str) and len(answer) <= 40000,
+        "Check the reply in the desktop app.",
+    )
+    return dict(status="answered", answer=valid_text(answer))
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
@@ -331,6 +428,21 @@ def main():
     ask.add_argument("targets", choices=SOURCES, nargs=1)
     follow = sub.add_parser("follow")
     follow.add_argument("handle")
+    desk = sub.add_parser("desktop", allow_abbrev=False)
+    target = desk.add_mutually_exclusive_group(required=True)
+    target.add_argument("--draft", action="store_true")
+    target.add_argument("--thread")
+    desk.add_argument("--computer-use", action="store_true")
+    desk.add_argument(
+        "--confirm",
+        action="store_true",
+        help="Open the draft or queue the approved brief",
+    )
+    reply_cmd = sub.add_parser("desktop-result")
+    reply_cmd.add_argument("handle")
+    reply_cmd.add_argument(
+        "--wait", action="store_true", help="Wait up to 90 seconds for the reply"
+    )
     hand = sub.add_parser("handoff", allow_abbrev=False)
     hand.add_argument("targets", choices=SOURCES, nargs=1)
     hand.add_argument("--source", choices=SOURCES, required=True)
@@ -395,6 +507,21 @@ def main():
                 print(json.dumps(record_for(p.stem, here)))
         return
     saved = record_for(args.handle, here) if hasattr(args, "handle") else None
+    if args.action in ("desktop", "desktop-result"):
+        check("codex" in clients, "Include Codex in the collaboration setup.")
+        try:
+            reply = (
+                desktop(args, here)
+                if args.action == "desktop"
+                else desktop_result(saved, args.wait)
+            )
+        except (PermissionError, sqlite3.OperationalError) as exc:
+            raise ValueError(
+                "Cannot access local Codex data. Check the app and command permissions. "
+                "Do not resend automatically."
+            ) from exc
+        print(json.dumps(reply, ensure_ascii=False))
+        return
     if args.action == "show":
         if saved["kind"] == "handoff":
             saved["resume"] = resume_line(saved)

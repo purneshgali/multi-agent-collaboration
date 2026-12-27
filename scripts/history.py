@@ -21,6 +21,46 @@ def database(path):
     return closing(sqlite3.connect(path.as_uri() + mode, uri=True, timeout=2))
 
 
+def desktop_reply(home, record):
+    # Queue IDs and user message IDs differ. Match our exact request, then stay
+    # inside that turn. Never substitute the thread's most recent answer.
+    path = home / ".codex/thread_history_1.sqlite"
+    with database(path) as db:
+        rows = db.execute(
+            "SELECT turn_id, item_json FROM thread_items WHERE thread_id=? "
+            "AND item_type='userMessage' AND instr(item_json, ?) > 0",
+            (record["session"], record["handle"]),
+        )
+        matches = []
+        for turn, raw in rows:
+            parts = json.loads(raw)["content"]
+            if len(parts) == 1 and parts[0]["type"] == "text":
+                digest = hashlib.sha256(parts[0]["text"].encode()).hexdigest()
+                if digest == record["request_hash"]:
+                    matches.append(turn)
+        if not matches:
+            return None
+        if len(matches) != 1 or not matches[0]:
+            raise ValueError("Ambiguous desktop request. Check the chat.")
+        rows = db.execute(
+            "SELECT item_type, item_json FROM thread_items WHERE thread_id=? "
+            "AND turn_id=? AND item_type IN ('userMessage','agentMessage') "
+            "ORDER BY rollout_ordinal",
+            (record["session"], matches[0]),
+        )
+        answers = []
+        users = 0
+        for kind, raw in rows:
+            item = json.loads(raw)
+            if kind == "userMessage":
+                users += 1
+            elif item.get("phase") == "final_answer":
+                answers.append(item["text"])
+        if users != 1 or len(answers) > 1:
+            raise ValueError("Mixed desktop turn. Read it in the app.")
+        return answers[0] if answers else None
+
+
 def codex(home, sid):
     with database(home / ".codex/thread_history_1.sqlite") as db:
         query = """SELECT item_type, item_json FROM thread_items

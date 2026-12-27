@@ -1,27 +1,29 @@
 # Multi-Agent Collaboration
 
-**Start in one desktop app. Let the other agents help you finish.**
+**One agent writes the code. Two review it. You get one result.**
 
-Codex, Claude Code and Antigravity can talk to each other through their command-line tools. The agent you start with can ask the others for feedback, follow up on their answers or hand off the task. You stay in one chat.
+Start in the desktop app you prefer. Codex, Claude Code and Antigravity can talk to each other through their command-line tools. You can stay in your original chat without copying code or feedback between apps.
 
 ## Build and review a feature
 
-This is one example workflow. Codex takes the lead here, but any of the three can start.
+Ask the agent you’re working with to coordinate the whole task.
 
-> Add CSV export to the reports page. Ask Claude Code and Antigravity to review the code changes independently. Check their feedback, fix any issues you confirm, run the tests and show me the result.
+> Add CSV export to the reports page. Have the other two agents review the changes independently and in parallel. Check their feedback, fix the issues you confirm, run the tests and give me the finished change and test results here.
+
+Any of the three can lead. This example starts in Codex. Choose models available in your accounts.
 
 ```mermaid
 flowchart TD
-  U["You"] --> C["Codex in your desktop app<br/>implements the feature"]
-  C --> A["Claude reviews"]
-  C --> G["Antigravity reviews"]
-  A --> E["Codex evaluates feedback"]
-  G --> E
-  E --> R["Codex fixes issues,<br/>runs tests and returns the<br/>result in your original chat"]
+  B["You ask Codex once<br/>GPT-6.3 Astra writes code"]
+  B --> C["Claude Code · Opus 5.6<br/>Reviews independently"]
+  B --> D["Antigravity · Gemini 4 Neon<br/>Reviews independently"]
+  C --> E["Codex checks both reviews"]
+  D --> E
+  E --> F["Codex fixes issues,<br/>runs tests and returns one<br/>result in your original chat"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-The reviews run in parallel. Codex checks their suggestions, makes the fixes and reports the test results in your original chat.
+Want this on every feature? Save the request as a [shared instruction or skill](docs/workspace.md#where-to-edit) and specify what code may be shared. The lead agent follows that instruction. The kit doesn’t automatically trigger reviews after every edit.
 
 ## Get started
 
@@ -38,9 +40,15 @@ Paste this into a local agent that can read files and run commands.
 - **Ask a follow-up.** The helper saves the session IDs returned by the CLIs. On the same code revision, you can say “Ask Claude how to handle quotes inside a field” to continue that review.
 - **Hand off a task.** With a verified source session ID, another agent can [continue in the same folder](docs/collaboration.md#resume-a-handoff) using a brief. Sharing earlier messages requires separate approval.
 
+## Ask another desktop app for help
+
+On macOS, you can ask Antigravity to send a task to a dedicated Codex desktop chat and bring the answer back. For example, ask Codex to use Computer Use to check the export button in a browser. You may need to approve the command or app access.
+
+This [experimental feature](docs/collaboration.md#ask-codex-desktop) is on `main` and isn’t included in v0.2.0. Regular reviews stay read-only.
+
 ## Create your own workflow
 
-Turn a repeatable task into a [shared skill](docs/workspace.md#make-a-skill-portable). Choose which agents to ask, what they should check and how the lead agent should use their feedback. The kit runs reviews on request. It doesn’t trigger them after every edit.
+Turn a repeatable task into a [shared skill](docs/workspace.md#make-a-skill-portable). Choose which agents to ask, what they should check and how the lead agent should use their feedback.
 
 For example, use the [presentation skill](examples/decision-slides/SKILL.md) to draft a slide outline. Ask one agent to challenge the recommendation and another to flag claims that need evidence.
 
@@ -62,3 +70,7 @@ Updates preserve your instructions, personal skills and settings. If you edited 
 ## Contributing
 
 Fork the repository and open a pull request. The maintainer reviews and merges changes. Keep personal files and session data out of submissions.
+
+## License
+
+[MIT](LICENSE). If you build on this project, a link back is appreciated and optional.

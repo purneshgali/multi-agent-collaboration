@@ -41,6 +41,16 @@ Work in the task folder. Send the request through standard input. Use `--dry-run
 
 A task reference (`HANDLE`) is tied to the folder and, in Git, the branch and commit. For a follow-up on the same commit, include any uncommitted edits the reviewer needs to see. Start a new review after a commit. For a handoff, keep one writer active. The helper locks the folder only while it sends the request.
 
+## Ask Codex desktop
+
+This experimental macOS feature needs collaboration enabled with Codex, a signed-in CLI that supports [queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue), and a local Codex chat. It uses that chat’s model, context and permissions. The desktop app may ask for [Computer Use approval](https://learn.chatgpt.com/docs/computer-use). The sending app must be able to run the helper and read local Codex session data.
+
+1. Open a fresh local chat in Codex. Ask it to reply with its current thread ID. Keep the app running and reserve that chat for this task.
+2. From Antigravity or Claude Code, name that thread and the exact task. For example, “Ask Codex desktop in thread THREAD_ID to use Computer Use to check the public demo page. Tell me what the Export button says. Don’t click it. Bring the answer back here.”
+3. Approve only the intended request. Your agent can [retrieve its reply](../skills/workspace-consult/SKILL.md#codex-desktop) in the original chat. If you prefer to review the message in Codex first, ask for an unsent draft instead.
+
+Use short, non-sensitive text. Briefs pass through local process arguments or a desktop link. The helper records a request hash and thread ID locally. It reads only a matching turn’s final answer for return. The local history format may change. If access is blocked, check Codex directly. Never give another app unrestricted access to your chats.
+
 ## Resume a handoff
 
 If the sender cannot verify its current session ID, offer to share a brief manually. After a handoff, resume from the original folder using the returned command. Interactive sessions use the client’s normal permissions.
