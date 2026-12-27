@@ -115,18 +115,18 @@ def exclusive(path):
         os.close(fd)
 
 
-def record_for(handle, here):
+def record_for(handle, here, *, listing=False):
     check(re.fullmatch("[a-f0-9]{24}", handle), "Invalid task handle.")
     rec = read(DATA / (handle + ".json"))
+    if rec["workspace"] != here:
+        if listing:
+            return None
+        raise ValueError("Wrong folder or changed revision. Reconfirm the task.")
     check(
         rec["handle"] == handle
         and rec["client"] in SOURCES
         and UUID.fullmatch(rec["session"]),
         "Invalid receipt.",
-    )
-    check(
-        rec["workspace"] == here,
-        "Wrong folder or changed revision. Reconfirm the task.",
     )
     return rec
 
@@ -198,8 +198,9 @@ def send(task, body, args):
     client = task["client"]
     here = task["workspace"]
     resumed = args.action == "follow"
-    selected = route(client)
-    check(task["route"] == selected, "Route changed. Confirm a new task.")
+    selected = task["route"]
+    if resumed:
+        check(selected == route(client), "Route changed. Confirm a new task.")
     if args.dry_run:
         return dict(
             dry_run=True,
@@ -210,7 +211,7 @@ def send(task, body, args):
             folder=here["path"],
             edit=task.get("edit", False),
             source=task.get("source"),
-            history_requested=getattr(args,"history",False),
+            history_requested=getattr(args, "history", False),
         )
     if task["kind"] == "handoff":
         check(not resumed, "Use the handoff's native resume command.")
@@ -476,20 +477,11 @@ def main():
         print(json.dumps(configure(args)))
         return
     if args.action == "status":
+        path = API["environment"]()["PATH"]
         for name in clients:
-            print(
-                json.dumps(
-                    dict(
-                        client=name,
-                        installed=bool(
-                            shutil.which(name, path=API["environment"]()["PATH"])
-                        ),
-                        route=(
-                            route(name) if (DATA / (name + ".json")).is_file() else None
-                        ),
-                    )
-                )
-            )
+            installed = bool(shutil.which(name, path=path))
+            default = route(name) if (DATA / (name + ".json")).is_file() else None
+            print(json.dumps(dict(client=name, installed=installed, route=default)))
         return
     check(
         not any(
@@ -503,8 +495,9 @@ def main():
         for p in sorted(
             DATA.glob("?" * 24 + ".json"), key=lambda p: p.stat().st_mtime, reverse=True
         ):
-            if read(p)["workspace"] == here:
-                print(json.dumps(record_for(p.stem, here)))
+            record = record_for(p.stem, here, listing=True)
+            if record is not None:
+                print(json.dumps(record))
         return
     saved = record_for(args.handle, here) if hasattr(args, "handle") else None
     if args.action in ("desktop", "desktop-result"):
@@ -559,10 +552,15 @@ def main():
     raw = sys.stdin.read(limit + 1)
     check(len(raw) <= limit, "Shorten the request.")
     body = valid_text(raw)
-    with ThreadPoolExecutor(len(targets)) as pool:
-        results = list(
-            pool.map(lambda name: dispatch(args, name, here, body, saved), targets)
-        )
+
+    def request(name):
+        return dispatch(args, name, here, body, saved)
+
+    if len(targets) == 1:
+        results = [request(targets[0])]
+    else:
+        with ThreadPoolExecutor(len(targets)) as pool:
+            results = list(pool.map(request, targets))
     for answer in results:
         print(json.dumps(answer, ensure_ascii=False))
     return int(any("error" in answer for answer in results))

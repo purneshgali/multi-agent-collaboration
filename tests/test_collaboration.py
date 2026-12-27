@@ -210,6 +210,26 @@ class Collaboration(unittest.TestCase):
             self.assertNotEqual(self.calls[-1][2], self.folder)
         self.assertEqual(len(self.invoke("list")[1]), 3)
 
+    def test_single_request_and_list_read_each_record_once(self):
+        reads = []
+        original = self.g["read"]
+
+        def track(path):
+            if path.parent == self.g["DATA"]:
+                reads.append(path.stem)
+            return original(path)
+
+        with patch.dict(self.g, read=track, ThreadPoolExecutor=None):
+            task = self.invoke("ask", "claude")[1][0]
+            self.assertEqual(reads, ["claude"])
+            os.chdir(self.home)
+            other = self.invoke("ask", "claude")[1][0]
+            os.chdir(self.folder)
+            reads.clear()
+            listed = self.invoke("list")[1]
+            self.assertEqual([r["handle"] for r in listed], [task["handle"]])
+            self.assertCountEqual(reads, [task["handle"], other["handle"]])
+
     def test_changed_scope_or_model(self):
         t = self.invoke("ask", "agy")[1][0]
         self.invoke("configure", "agy", "other-model", "low", "--replace")

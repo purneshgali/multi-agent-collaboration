@@ -23,12 +23,10 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def run(opts):
+def run(opts, common):
     branch = opts.branch
     check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._/-]*", branch), "Invalid branch.")
     git("check-ref-format", "refs/heads/" + branch)
-    git("status", "--short", "--branch")
-    git("branch", "-a")
     raw = git("worktree", "list", "--porcelain", "-z")
     entries = [dict(line.partition(" ")[::2] for line in block.split("\0"))
                for block in raw.strip("\0").split("\0\0")]
@@ -67,7 +65,7 @@ def run(opts):
           "Checkout unavailable.")
     check(git("symbolic-ref", "HEAD", cwd=path) == local, "Checkout branch mismatch.")
     check(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=path)
-          == git("rev-parse", "--path-format=absolute", "--git-common-dir"), "Different repository.")
+          == common, "Different repository.")
     commit = git("rev-parse", "HEAD", cwd=path)
     check(not expected or expected == commit, "Unexpected checkout revision.")
     print(json.dumps(dict(state=state, path=str(path), branch=branch, head=commit,
@@ -88,7 +86,7 @@ def main():
     fd = os.open(common, os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        run(opts)
+        run(opts, common)
     finally:
         os.close(fd)
 

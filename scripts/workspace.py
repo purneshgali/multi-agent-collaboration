@@ -142,7 +142,7 @@ def settings(args):
 def skill_names(root):
     check_parents(root / "placeholder")
     if root.exists():
-        for child in sorted(root.iterdir()):
+        for child in root.iterdir():
             # A folder can appear before the editor writes SKILL.md.
             if (not child.name.startswith(".") and child.name != "synced"
                     and not child.is_symlink() and child.is_dir()):

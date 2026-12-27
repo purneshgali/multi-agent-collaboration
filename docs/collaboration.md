@@ -31,11 +31,12 @@ Repeat for the other selected agents. Use `--replace` only for an approved chang
 
 ## Choose a command
 
-Work in the task folder. Send the request through standard input. Use `--dry-run` to preview it. Check the exit status and each JSON result.
+Run these commands from the task folder. For reviews, questions and handoffs, pass the brief through standard input and preview with `--dry-run`. Check the exit status and each JSON result.
 
 | Goal | Follow these instructions |
 | --- | --- |
 | Get a fresh review or second opinion, or return to the same discussion | [Review and follow-up commands](../skills/workspace-consult/SKILL.md) |
+| Ask Codex to use a browser or desktop app | [Codex desktop commands](../skills/workspace-consult/SKILL.md#codex-desktop) |
 | Let another agent continue in the same folder | [Handoff commands and permissions](../skills/workspace-handoff/SKILL.md#transfer-the-task) |
 | Read approved messages from before a handoff | [Conversation lookup](../skills/workspace-handoff/SKILL.md#look-up-earlier-messages) |
 
@@ -43,13 +44,13 @@ A task reference (`HANDLE`) is tied to the folder and, in Git, the branch and co
 
 ## Ask Codex desktop
 
-This experimental macOS feature needs collaboration enabled with Codex, a signed-in CLI that supports [queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue), and a local Codex chat. It uses that chat’s model, context and permissions. The desktop app may ask for [Computer Use approval](https://learn.chatgpt.com/docs/computer-use). The sending app must be able to run the helper and read local Codex session data.
+On macOS, enable collaboration with Codex and sign in to a CLI that supports [codex queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue). The sending app needs permission to run the helper and read local Codex session data.
 
-1. Open a fresh local chat in Codex. Ask it to reply with its current thread ID. Keep the app running and reserve that chat for this task.
-2. From Antigravity or Claude Code, name that thread and the exact task. For example, “Ask Codex desktop in thread THREAD_ID to use Computer Use to check the public demo page. Tell me what the Export button says. Don’t click it. Bring the answer back here.”
-3. Approve only the intended request. Your agent can [retrieve its reply](../skills/workspace-consult/SKILL.md#codex-desktop) in the original chat. If you prefer to review the message in Codex first, ask for an unsent draft instead.
+1. Start a dedicated local Codex chat. Ask for its thread ID and keep Codex open. Requests use that chat’s model, context and permissions.
+2. In Claude Code or Antigravity, give the thread ID, the page or app to check and the actions you allow. Use a short, non-sensitive brief. It appears in process arguments or a desktop link.
+3. Follow the [desktop commands](../skills/workspace-consult/SKILL.md#codex-desktop) to preview the request, get approval and return the answer. For an unsent draft, let the user review and send it in Codex.
 
-Use short, non-sensitive text. Briefs pass through local process arguments or a desktop link. The helper records a request hash and thread ID locally. It reads only a matching turn’s final answer for return. The local history format may change. If access is blocked, check Codex directly. Never give another app unrestricted access to your chats.
+The helper uses the thread ID and a hash of the request to find its final answer. If the history format changes or access is blocked, check Codex directly. Never grant unrestricted access to chats.
 
 ## Resume a handoff
 
