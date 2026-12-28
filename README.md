@@ -55,7 +55,7 @@ The kit contains Markdown instructions and skills. Your agent calls the other ag
 - Each independent review starts fresh. For follow-ups, your agent saves the session ID privately so you can ask “What would Claude change?” without looking up an ID.
 - A [handoff](skills/workspace-handoff/SKILL.md) includes the task, decisions, folder and next step. If Claude needs to know why you picked a design, it can ask the original Codex chat. Your agent keeps track of the session IDs. Later questions work when the original session can be resumed.
 - For exact wording, share an approved excerpt from the original chat. The kit doesn’t search private chat databases.
-- Edit personal instructions in `~/.agents/AGENTS.md` and skills in `~/.agents/skills/`. Change a [presentation format](examples/decision-slides/SKILL.md) once for every linked app. Open a fresh chat after edits. If a new skill is missing from Claude’s menu, ask for it by name or [check the links](docs/workspace.md#existing-claude-skills).
+- Keep your instructions in `~/.agents/AGENTS.md` and skills in `~/.agents/skills/`. Change a [presentation format](examples/decision-slides/SKILL.md) once and every linked app uses it. Claude Code [links to the whole folder](docs/workspace.md#existing-claude-skills), so new skills need no background watcher. If a menu looks outdated, open a fresh chat.
 
 ## Where it works
 

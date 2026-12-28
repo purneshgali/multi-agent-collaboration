@@ -19,12 +19,12 @@ Use this guide for setup, checks, updates and removal. For questions, stay read-
 ## Apply
 
 1. Install only missing, approved tools using current official stable instructions for this OS as the local user. Check sources first. No extra runtime or collaboration service is required. Never upgrade existing tools silently. Check version and sign-in again. Leave unusable receivers disabled and say why.
-2. Follow [file placement](docs/workspace.md) for shared instructions, skills and optional project files. Treat Markdown as literal text. Use a file editor or quoted input so backticks and variables cannot run shell commands. Keep a private record of every change. Make the kit independent of its download location.
+2. Follow [file placement](docs/workspace.md) for shared instructions, skills and optional project files. For Claude Code, [check the skills folder](docs/workspace.md#existing-claude-skills) before writing and use one directory link when safe. Never install a watcher or create per-skill links. Treat Markdown as literal text. Use a file editor or quoted input so backticks and variables cannot run shell commands. Keep a private record of every change. Make the kit independent of its download location.
 3. For collaboration, save selected CLI paths, account type, model and effort (or provider defaults), sharing limits and worktree preferences in `~/.agents/providers.md`. Never store credentials. Copy the selected provider guides to `~/.agents/providers/`. Use these same preferences from every app. In a project-only trial, set the private root explicitly in the test instructions instead.
 
 ## Check the setup
 
-1. Check that existing user files were preserved and a selected shared skill is readable by name. Check links separately from actual discovery in each app.
+1. Compare existing files with the backup. Verify the shared folder and [check skill discovery](docs/workspace.md#verify-sharing) separately in each selected app. Report any app limited to lookup by name.
 2. For approved live checks, use the current app to ask each selected reviewer to find a discrepancy in a short synthetic example containing a random word. Ask for the word without repeating it. Verify the follow-up used the same session ID.
 3. Only if requested, [connect Computer Use](skills/workspace-desktop/SKILL.md) in a dedicated Codex chat and verify one harmless request.
 

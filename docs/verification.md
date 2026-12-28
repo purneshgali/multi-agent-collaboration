@@ -7,8 +7,9 @@ Use synthetic data in disposable folders. Never redirect live profiles or copy c
 ## Setup and updates
 
 - Start from each supported app. Check new and existing tools, a rejected install, a conflict and a repeat setup. Confirm the kit can move away. Verify a shared instruction and a new skill by name in fresh chats. Check menu discovery separately.
-- Try [decision-slides](../examples/decision-slides/SKILL.md) with its reference. Change a heading centrally and confirm each agent uses the new version. Test a rename and a collision.
-- Rehearse [upgrades](workspace.md#from-v03x) with both linked and mixed Claude skills folders. Compare existing files and backups. Test an edited file, interrupted update and removal. Preserve all user content and sign-ins.
+- After linking, add a disposable copy of [decision-slides](../examples/decision-slides/SKILL.md). Edit a heading in its reference, rename the folder and skill together, then delete the copy. Check each step in fresh sessions. Verify a permanent skill still appears and no watcher or individual link was created.
+- Test absent, empty and already linked Claude folders. Rehearse [upgrades](workspace.md#update) with recorded links, simulated `synced` and `.trash` contents and an existing Codex setting. Verify only the intended paths are disabled. Repeat setup, interrupt a move and roll back. Compare original bytes, targets and later edits.
+- Confirm custom files, hidden entries, wrong or dangling links, unverified jobs and destination collisions stop conversion without changing the originals. Check lookup by name separately.
 
 ## Collaboration
 
