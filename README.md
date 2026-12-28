@@ -9,7 +9,7 @@ Let Claude Code, Codex and Antigravity talk to each other from your preferred de
 - **Code review.** Build a feature in Codex and have Claude and Gemini review it independently. Codex checks the feedback, fixes confirmed issues and runs your tests.
 - **Research.** Ask Gemini to find gaps in your notes and Claude to turn the findings into a presentation outline.
 - **Computer Use.** From Claude Code or Antigravity, ask Codex to check a page in your browser and report back.
-- **Handoffs.** Ask another agent to continue in the same folder with your uncommitted changes. It can ask the original agent about a decision you made earlier.
+- **Handoffs.** Ask Codex to hand a fix to Claude. Follow the work in Claude Desktop’s sidebar, in the same folder with your uncommitted changes. Claude can use your shared skills, run tests and ask you for permission as usual.
 
 ### How a review works
 
@@ -33,12 +33,12 @@ You can start in any connected app and choose the reviewers. Save a recurring wo
 
 ```mermaid
 flowchart TD
-  A["You ask Claude or Antigravity"] --> B["Codex checks the page with Computer Use"]
+  A["You ask Claude or Antigravity"] --> B["A new Codex chat checks the page<br/>with Computer Use"]
   B --> C["Your original app shows the result"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-This workflow needs a [one-time connection](skills/workspace-desktop/SKILL.md) and a successful test in your apps. Keep Codex open. Its dedicated chat retains context and may ask for permission. Use non-sensitive requests because other local programs may see them.
+After a [one-time setup](skills/workspace-desktop/SKILL.md), each request opens a new chat in the Codex sidebar. The answer comes back to the chat where you asked. Say “use the same Codex chat” to continue a previous task. Keep Codex open. A saved chat routes the requests and retains their text, so use non-sensitive tasks. A fresh chat still uses your existing browser profile.
 
 ## Setup
 
@@ -50,10 +50,10 @@ Your agent chooses the latest stable release, or the newest pre-release if none 
 
 ## How it works
 
-The kit contains Markdown instructions and skills. Your agent calls the other agents through their own command-line tools and brings their replies back to you. Requests use your provider accounts and may count toward usage limits.
+The kit contains Markdown instructions and skills. For reviews and second opinions, your agent calls the other agents through their command-line tools and brings their replies back to you. Requests use your provider accounts and may count toward usage limits.
 
 - Each independent review starts fresh. For follow-ups, your agent saves the session ID privately so you can ask “What would Claude change?” without looking up an ID.
-- A [handoff](skills/workspace-handoff/SKILL.md) includes the task, decisions, folder and next step. If Claude needs to know why you picked a design, it can ask the original Codex chat. Your agent keeps track of the session IDs. Later questions work when the original session can be resumed.
+- A [handoff](skills/workspace-handoff/SKILL.md) starts a visible local task in the receiving app. Your agent saves the brief and session references privately. If the sender can’t control that app, it gives you a prompt to submit there. The handoff stays pending until the receiver confirms the folder and accepts the task. You can also explicitly request a background handoff.
 - For exact wording, share an approved excerpt from the original chat. The kit doesn’t search private chat databases.
 - Keep your instructions in `~/.agents/AGENTS.md` and skills in `~/.agents/skills/`. Change a [presentation format](examples/decision-slides/SKILL.md) once and every linked app uses it. Claude Code [links to the whole folder](docs/workspace.md#existing-claude-skills), so new skills need no background watcher. If a menu looks outdated, open a fresh chat.
 

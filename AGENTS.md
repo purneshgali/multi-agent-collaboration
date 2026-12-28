@@ -26,7 +26,8 @@ Use this guide for setup, checks, updates and removal. For questions, stay read-
 
 1. Compare existing files with the backup. Verify the shared folder and [check skill discovery](docs/workspace.md#verify-sharing) separately in each selected app. Report any app limited to lookup by name.
 2. For approved live checks, use the current app to ask each selected reviewer to find a discrepancy in a short synthetic example containing a random word. Ask for the word without repeating it. Verify the follow-up used the same session ID.
-3. Only if requested, [connect Computer Use](skills/workspace-desktop/SKILL.md) in a dedicated Codex chat and verify one harmless request.
+3. Only if requested, [connect Computer Use](skills/workspace-desktop/SKILL.md). Confirm permission to create visible Codex chats for the selected senders. Test a harmless request from each and verify the reply in that same sending chat. Leave the feature pending if fresh chat creation is unavailable.
+4. For approved [desktop handoffs](skills/workspace-handoff/SKILL.md#start-a-visible-desktop-task), test a disposable task in each selected receiving app. Check the sidebar, exact folder, shared skill and acceptance. Record which senders can submit directly and which need the user to submit a draft. Keep permission prompts enabled.
 
 Report what worked in each app, what remains untested, where to edit shared files and how to undo changes. If blocked, use the normal one-time approval flow or leave that feature disabled. Never copy credentials, weaken a sandbox or infer desktop success from terminal access. Stop here. The [release tests](docs/verification.md) are for maintainers only.
 
