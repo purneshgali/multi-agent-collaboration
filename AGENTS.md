@@ -1,102 +1,37 @@
-# Set up the user’s agents
+# Set up Multi-Agent Collaboration
 
-Any local agent with access to GitHub, the user’s files and a terminal can run setup for the others. You don’t need to be one of the agents the user wants to connect. For example, Codex can set up Claude Code and Antigravity with `--clients claude agy`.
+Use this guide for setup, checks, updates and removal. For questions, stay read-only. Work on the user's machine with their approval. You can connect other agents even if you aren't one of them. Carry out the steps yourself and leave sign-in and app permission prompts to the user.
 
-When the user asks for setup or an update, run the commands yourself. Reuse the user’s answers, group remaining questions and show a plan for approval. Leave sign-in and app permissions to the user. If you can’t complete a step, explain what remains and why. For questions and reviews, stay read-only.
+## Select the kit
 
-Keep personal files, credentials and session records out of both the kit and the user’s repository.
+- For setup or update, check the [published releases](https://github.com/purneshgali/multi-agent-collaboration/releases). Use the requested tag, otherwise the most recently published stable release, or the newest published pre-release when none are stable. Exclude drafts. Check all pages and publication dates. Never silently use main.
+- Fetch the selected tag from the official repository into a separate folder and verify HEAD against that tag's commit. Report both. Read that version's AGENTS.md before continuing. Older versions may require an installer. If it conflicts with the user's constraints, stop.
+- For an explicitly requested local trial, use the supplied kit as-is. Confine all changes to the assigned test folders, substitute the test home for `~` throughout and skip release selection. Never redirect existing app links or copy credentials.
+- For checks or removal, use the installed version's guide and private setup notes. If already configured, follow [updates](docs/workspace.md#update) instead of repeating setup.
 
-## Choose a release before setup
+## Check and propose
 
-For a new setup or upgrade, use the most recently published stable release. Use the newest pre-release only if no stable release exists. If the user requested a specific release, use that version. For checks or removal, use the last successfully installed release and skip release selection.
+1. Check the OS, local filesystem and terminal access. Identify the actual home, project, custom configuration directories, existing links, instructions and skills. Inspect link targets before writing. Check Git for worktree use. Read [file placement](docs/workspace.md) and the selected provider guides. Do not open credentials or unrelated conversations.
+2. Check each selected command on the desktop app's PATH and in common user install locations. Verify its version, help and account type. A desktop app may use a different PATH from a terminal. Avoid duplicate installs.
+3. Group only unanswered questions. Which apps should share files? Which can receive work, with what model, effort, account and sharing limits? Offer provider defaults. Ask about a specific project or alternate worktree root only when relevant. Offer Computer Use if requested. Explain that shared files can be visible to other local clients.
+4. Show one plan covering exact paths, conflicts, missing tools, install sources, any shell changes and live checks that use account quota. Wait for approval before changes. Keep existing approvals within their scope. Stop on ambiguous ownership or unsafe paths. Never replace a user's files or directories just to make links fit.
 
-To find the default tag, run this with `python3 -I`. It checks every page of GitHub releases and ignores drafts.
+## Apply
 
-```python
-import json
-from urllib.request import urlopen
+1. Install only missing, approved tools using current official stable instructions for this OS as the local user. Check sources first. No extra runtime or collaboration service is required. Never upgrade existing tools silently. Check version and sign-in again. Leave unusable receivers disabled and say why.
+2. Follow [file placement](docs/workspace.md) for shared instructions, skills and optional project files. Treat Markdown as literal text. Use a file editor or quoted input so backticks and variables cannot run shell commands. Keep a private record of every change. Make the kit independent of its download location.
+3. For collaboration, save selected CLI paths, account type, model and effort (or provider defaults), sharing limits and worktree preferences in `~/.agents/providers.md`. Never store credentials. Copy the selected provider guides to `~/.agents/providers/`. Use these same preferences from every app. In a project-only trial, set the private root explicitly in the test instructions instead.
 
-url = "https://api.github.com/repos/purneshgali/multi-agent-collaboration/releases"
-published = []
-page = 1
-while True:
-    with urlopen(f"{url}?per_page=100&page={page}", timeout=20) as response:
-        releases = json.load(response)
-    published.extend(r for r in releases if not r["draft"] and r["published_at"])
-    if len(releases) < 100:
-        break
-    page += 1
+## Check the setup
 
-if not published:
-    raise SystemExit("No published releases found.")
-stable = [r for r in published if not r["prerelease"]]
-print(max(stable or published, key=lambda r: r["published_at"])["tag_name"])
-```
+1. Check that existing user files were preserved and a selected shared skill is readable by name. Check links separately from actual discovery in each app.
+2. For approved live checks, use the current app to ask each selected reviewer to find a discrepancy in a short synthetic example containing a random word. Ask for the word without repeating it. Verify the follow-up used the same session ID.
+3. Only if requested, [connect Computer Use](skills/workspace-desktop/SKILL.md) in a dedicated Codex chat and verify one harmless request.
 
-1. Set `TAG` to the selected tag and `KIT` to a new folder outside the user’s project. Run `git clone --depth 1 --branch "$TAG" https://github.com/purneshgali/multi-agent-collaboration.git "$KIT"`.
-2. In that folder, verify that `git rev-parse HEAD` matches `git rev-parse --verify "refs/tags/$TAG^{commit}"`. If selection, cloning or verification fails, stop and explain why. Never fall back to `main`.
-3. Report the tag and commit. Keep the user’s choices, including which agents to connect. Use only the verified checkout’s instructions, tests and scripts from here on. In its `AGENTS.md`, go to **Upgrade an existing setup** for updates or **Check the machine** for new setups. If the selected release lacks upgrade support, stop. Never reinstall to upgrade.
+Report what worked in each app, what remains untested, where to edit shared files and how to undo changes. If blocked, use the normal one-time approval flow or leave that feature disabled. Never copy credentials, weaken a sandbox or infer desktop success from terminal access. Stop here. The [release tests](docs/verification.md) are for maintainers only.
 
-## Upgrade an existing setup
+## Receiver guides
 
-Start with **Choose a release before setup** unless you already verified the target. Keep the current setup folder. Ask the user to pause other work with the helpers during the upgrade.
+[Codex](providers/codex.md) · [Claude Code](providers/claude.md) · [Antigravity](providers/agy.md)
 
-1. Review the changes and run the offline tests below from the verified checkout. Stop on failure. Run `python3 -I scripts/workspace.py upgrade` to preview. It reads the saved options. Never pass setup options or run `uninstall`.
-2. Show the installed and target versions and every proposed change. Older receipts, including v0.1.0, have no version. Report it as unknown. Stop on a downgrade, missing receipt or conflict. Explain which files need attention. Preserve edits and ask before resolving differences. Preview again after any change.
-3. If updates are available, wait for approval. Use the exact value printed after `--approve` in `python3 -I scripts/workspace.py upgrade --approve "$DIGEST"`. Never reuse approval after the preview changes.
-4. Run `python3 -I scripts/workspace.py doctor` from the new checkout. Report the result and the private backup location. Keep this checkout for future checks. [Verify the selected apps](docs/verification.md) in fresh chats. For macOS users with Codex collaboration enabled, offer [one-time Computer Use setup](docs/collaboration.md#ask-codex-desktop). Keep any existing connection.
-
-The installer backs up affected files and the receipt before writing. If its checks fail, it tries to restore only files that still match what it wrote. If interrupted or unable to restore a file, stop and compare the private backup with the live files before taking further action.
-
-## 1. Check the machine
-
-Check [where files go](docs/workspace.md#where-to-edit). Read the installer and the skills you plan to install. Check the OS, Python 3.9+, Git 2.31+, symbolic links, installed apps and any custom settings folders. Inspect existing instructions and links for conflicts. Leave credentials and chat histories alone.
-
-Run the offline tests from the kit root. Stop if any fail.
-
-```sh
-python3 -I -B -m unittest discover -s tests -v
-```
-
-## 2. Ask only what you need
-
-Use the checks above to propose the smallest setup that meets the request. Group unanswered questions in one short message. Skip options that don’t apply.
-
-- Explain that the installer links the selected apps to shared instructions and skills in `~/.agents/`, even for reviews alone. Confirm which apps and files to include. Offer project files only if relevant.
-- Which agents should receive reviews or handoffs? Offer to install missing command-line tools (CLIs). Confirm model preferences, costs and what may be shared. Handoffs start read-only. Require separate approval for edits and for sharing conversation history.
-- On macOS, ask whether Claude Code or Antigravity should be able to request Codex Computer Use. If yes, include Codex and `--collaboration`. Explain that a dedicated local chat retains its context and app permissions.
-- For Claude on macOS, offer [automatic or manual sync](docs/workspace.md#keep-claude-in-sync). Explain the background job before enabling it.
-- If the user wants a sample skill, offer the [presentation example](docs/verification.md#try-the-presentation-skill). For Git projects, check the branch, status and [worktree location](docs/workspace.md#git-worktrees).
-
-## 3. Show the plan
-
-The installer accepts only `codex`, `claude` and `agy`. For [other agents](docs/workspace.md#other-agents), check which files they can read. If none of the three built-in clients are selected, follow that guide through verification and skip the installer steps below.
-
-For reviews and handoffs between Claude Code and Antigravity, preview the following plan. Substitute only the clients the user selected. Reuse installed tools and add `--install-missing` only for missing CLIs the user wants. For shared files alone, omit `--collaboration`.
-
-```sh
-python3 -I scripts/workspace.py plan --clients claude agy --collaboration
-```
-
-| Option | What it does |
-| --- | --- |
-| `--clients codex claude agy` | Select all three or a subset. Other apps that read `~/.agents/` can still see its contents. |
-| `--project /path/to/folder` | Add instructions and a skills folder to one existing folder or Git repository root. |
-| `--collaboration` | Add helpers and skills for reviews, follow-ups and handoffs. |
-| `--install-missing claude` | Install missing CLIs and check versions for the names listed. Use selected clients only. Applies to this run. |
-| `--example-slides` | Install a sample skill and its layout file. |
-| `--watch-claude` | Create a macOS background job for new skills. Use a stable Python interpreter. |
-
-Explain the proposed files, links, project changes and services. Before installing CLIs, check the [vendor guides](docs/collaboration.md#sign-in). The installer downloads and runs vendor scripts with curl and a shell as the local user. These scripts may change shell settings. Desktop apps require separate installation.
-
-Stop on conflicts or custom client folders. [Review existing files](docs/workspace.md#existing-files) with the user, then preview again.
-
-## 4. Apply and check
-
-After approval, repeat the exact command with `apply` in place of `plan`. If it fails, inspect what changed before trying again. Installed programs may remain.
-
-- For automatic Claude sync, [load the job](docs/workspace.md#keep-claude-in-sync).
-- For reviews and handoffs, [check sign-in and save defaults](docs/collaboration.md) for each receiver. Preview each request with `--dry-run`. A preview doesn’t verify sign-in or a live response.
-- If the user chose Computer Use, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once. Give the user the setup prompt for that chat. Never register the setup agent’s own conversation by default.
-
-[Check each chosen app](docs/verification.md) and report what passed, failed or remains untested. Show where to edit files, how new skills appear, where worktrees go and [how to undo setup](docs/verification.md#remove-the-installation). Keep the report private. Do not commit, push or publish during setup.
+For another agent such as OpenCode or GitHub Copilot, verify its current instruction and skill locations first. Enable only what passes a fresh-chat check. To add a receiver, document and test its sign-in, restricted invocation, response format and exact resume command before using it with real data.

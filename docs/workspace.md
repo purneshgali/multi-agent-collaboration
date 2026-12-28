@@ -1,84 +1,43 @@
-# Share instructions, skills and task folders
+# Shared files
 
-## Where to edit
+## File placement
 
-Keep one source for each kind of content. The installer expects standard client folders and supports one optional project per installation.
+Keep one private root, normally `~/.agents/`, outside all repositories. Restrict it and new session folders to the current user. Don't change existing permissions silently. For a trial, use the assigned private root everywhere, including in installed skill instructions. Never follow unexpected links or write through dangling links.
 
-| Content | Edit here |
-| --- | --- |
-| Personal instructions | `~/.agents/AGENTS.md` |
-| Personal skill | `~/.agents/skills/<name>/SKILL.md` |
-| Project instructions | `<project>/AGENTS.md` |
-| Project skill | `<project>/.agents/skills/<name>/SKILL.md` |
+1. Create missing directories. In `SETUP.md` record the kit version and commit, selected clients, exact new paths, link targets, file checksums, approved backups and any unfinished steps. Update this note as you go. Never store credentials, prompts or replies in it.
+2. Start `AGENTS.md` from [the shared template](../templates/AGENTS.md). Preserve existing instructions. Show any proposed merge first, save a private backup, and add only approved, relevant rules. Omit unused features.
+3. Copy the selected skill folders into `skills/` with their references. Include [workspace-consult](../skills/workspace-consult/SKILL.md) for reviews and whenever you add [handoffs](../skills/workspace-handoff/SKILL.md). Add [worktrees](../skills/workspace-task/SKILL.md) and [Computer Use](../skills/workspace-desktop/SKILL.md) as requested. Skip identical files. Stop and compare any conflicting names.
+4. Use the client’s verified paths. Use the normal interactive terminal approval flow for copying files and making links. If a headless session cannot approve an operation, report exactly what remains and continue in the authorized local app. Never disable permissions. Reuse matching links. Create absent links only. When an app already has its own instructions, compare and agree on an import or merge instead of replacing them. Avoid duplicate instructions and cycles.
 
-Keep backups, local paths and session data out of Git. If a subfolder has its own instructions, tell agents when to read them in the project’s `AGENTS.md`. Apps load nested instructions differently.
-
-### Built-in integrations
-
-| App | Personal instructions | Project instructions and skills |
+| App | Personal instructions link to the shared file | Personal skills |
 | --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | `~/.codex/AGENTS.md` links to the shared file. | Reads `AGENTS.md` and [shared skill folders](https://learn.chatgpt.com/docs/build-skills). |
-| [Claude Code](https://code.claude.com/docs/en/memory) | `~/.claude/CLAUDE.md` links to the shared file. | `CLAUDE.md` imports `@AGENTS.md`. The project’s `.claude/skills` links to `../.agents/skills`. |
-| [Antigravity](https://antigravity.google/docs/customization-discovery/) | `~/.gemini/GEMINI.md` links to the shared file. | Reads `AGENTS.md` and shared skill folders. Check for another skill with the same name. |
+| Codex | `~/.codex/AGENTS.md` | Check discovery in `~/.agents/skills/` |
+| Claude Code | `~/.claude/CLAUDE.md` | If absent, link `~/.claude/skills` to the whole shared skills directory. Verify discovery. |
+| Antigravity | `~/.gemini/GEMINI.md` | Check discovery in `~/.agents/skills/` |
 
-## Other agents
+### Existing Claude skills
 
-Check the app’s documentation before changing files. We confirmed that OpenCode found the example skill in both folders. The Copilot example follows its documentation. Check that your app can run the skill and read its supporting files.
+Prefer a single directory link for new installs. It makes later additions, edits and renames visible through the same path. Check discovery in a fresh chat.
 
-| Agent | What you can share |
-| --- | --- |
-| OpenCode | Use the project’s [`AGENTS.md`](https://opencode.ai/docs/instructions/) and [skills](https://opencode.ai/docs/skills/) in `.agents/skills/` or `~/.agents/skills/`. Its own global instructions normally live in `~/.config/opencode/AGENTS.md`. |
-| GitHub Copilot | In VS Code, use [project instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions) in `AGENTS.md`. Copilot also documents [project and personal skill folders](https://docs.github.com/en/copilot/concepts/customizations/agent-skills). |
+- If Claude has a real skills directory, inspect every entry, including hidden files. Preserve it by default. Keep the named-skill lookup rule from the template so an agent can use a new skill directly even before it appears in a menu.
+- Offer conversion only if the directory is empty or contains exclusively recorded, unchanged links to the corresponding shared folders. Verify ownership, names and targets, and confirm that sharing the entire directory is intended. Never convert a directory with custom files, unrelated links, missing targets or an active sync job.
+- With explicit approval, recheck the entries, move the original directory intact to a new private backup outside discovery, then link the vacant path to the shared directory. Record the backup, replaced links and new target in SETUP.md. Retire the old per-skill records. If verification fails or on approved removal, undo only that unchanged link and restore the original directory to a vacant path. Stop on conflicts.
+- Otherwise keep individual links. Check for missing links when an agent creates or renames a skill and when asked to sync. Never overwrite a conflict. A skill added outside the apps may be absent from Claude’s menu until this check. No watcher is needed.
 
-1. Start with a folder both apps can open. Check which instruction files and skill folders each reads. Support for project instructions doesn’t imply support for `~/.agents/AGENTS.md`.
-2. Show the user what each app will see. With approval, reuse the shared files or add one portable skill, such as [decision-slides](../examples/decision-slides/SKILL.md), to the project’s `.agents/skills/`. Preserve its entire folder. Record manual changes for removal.
-3. [Check the result](verification.md#check-shared-files) in each app. Keep unsupported features out of the setup. Shared files alone don’t enable automated reviews, handoffs or access to earlier chats.
+For a selected project only, offer [project guidance](../templates/project.md) in `AGENTS.md` and skills under `.agents/skills/`. Claude can import `@AGENTS.md` from `CLAUDE.md` and link `.claude/skills` to `../.agents/skills`. Keep private configuration out of tracked files. Confirm changes with the project owner. Check actual discovery in each local app.
 
-## Existing files
+## Update
 
-The installer preserves existing shared instructions. If an app already has its own instructions or a skill with the same name, compare the files and ask which content to share. Back up originals privately before any approved move. Keep app-specific rules and permissions separate. Avoid circular imports. Never replace a populated folder with a link.
+Use the release selection in [AGENTS.md](../AGENTS.md). Pause active transfers. Compare the new Markdown with the installed copies and the original release. Verify recorded paths, hashes and link destinations. Preview every change. If anything was edited, is missing, points elsewhere or lacks ownership evidence, stop before applying and resolve it with the user. Never downgrade silently.
 
-Setup copies the bundled skills and helpers. Downloading a release leaves those copies alone. To [upgrade](../AGENTS.md#upgrade-an-existing-setup), use the new release’s installer. It checks the saved hashes and updates only unchanged files it installed. Personal and project instructions, custom skills, agent preferences, sessions and worktrees stay in place. Manual setups and vendor app updates are separate.
+After approval, back up affected files and the setup note privately. Recheck before each change, replace only unchanged kit-owned files, and preserve personal instructions, custom skills, preferences, sessions and worktrees. Verify links and repeat the [setup checks](../AGENTS.md#check-the-setup) before marking the update complete. On failure, restore only files still matching this update. Report remaining differences and backup paths.
 
-The private installation record is in `~/.agents/.workspace/installation.json`. Backups stay in `~/.agents/.workspace/backup-*/` after upgrades and removal. Keep them private.
+### From v0.3.x
 
-## Keep Claude in sync
+Read the old private `.workspace/installation.json` as data. Verify the original tag, paths, checksums and targets. Preserve the old kit and receipt for rollback. Compare existing skill folders individually. Reuse matching links and approved preferences. Keep legacy records private. Start fresh discussions and reconnect a dedicated desktop chat explicitly. Do not claim old handles work.
 
-Claude uses [links to personal skills](https://code.claude.com/docs/en/skills). Edits inside an existing folder are visible through its link. Start a fresh chat to reload the skill.
+If a legacy Claude sync job is active, agree how to replace it before changes. With separate approval unload only the matching recorded job and back up its configuration. Check [existing Claude skills](#existing-claude-skills) before adding any new skill links. Offer the shared lookup rule as an approved merge. Keep the old helpers inactive and backed up. Never run the old updater over the new installation. If the migration cannot be verified, leave the installation intact and offer a separate trial.
 
-After adding, renaming or removing a folder, run these commands from the kit unless automatic sync is active.
+## Remove
 
-```sh
-python3 -I scripts/workspace.py plan
-python3 -I scripts/workspace.py sync
-```
-
-Sync links each direct child folder, even before `SKILL.md` exists. Keep only skills there. It skips hidden folders, links and `synced`. It reports conflicts and removes only obsolete links it created. It never runs skill code.
-
-### Automatic sync on macOS
-
-With approval, use `--watch-claude` during setup. Check the job first.
-
-```sh
-launchctl print "gui/$(id -u)/local.multi-agent-collaboration.link-skills"
-```
-
-If the job is absent, load the file created by this installation. Repeat the check above. Leave unrelated jobs untouched.
-
-```sh
-launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.multi-agent-collaboration.link-skills.plist"
-```
-
-## Make a skill portable
-
-Give `SKILL.md` a YAML name and description. Keep scripts, templates and references in the same folder. Link to them with relative paths, as [decision-slides](../examples/decision-slides/SKILL.md) does.
-
-Sharing a skill doesn’t grant access to plugins, accounts or export tools. Provide a useful text result when a tool is missing. Check file export separately in each app.
-
-## Git worktrees
-
-For writing or research, use the agreed folder. For Git tasks, follow the [worktree skill](../skills/workspace-task/SKILL.md) to create or reuse a checkout. Any agent with permission to run Git can work in that checkout.
-
-- New worktrees inherit project instructions and skills only when the base commit contains them.
-- The helper creates worktrees outside the repository. If the project keeps them inside, follow its own procedure and verify Git ignores the folder.
-- Desktop worktree buttons may use different locations. Check the path before handing off work.
+Preview the recorded changes and wait for approval. Unlink only recorded links whose targets still match. Remove only unchanged kit-owned files and empty directories you created. Restore approved originals from private backups after checking for intervening edits. Recheck the apps. Leave user files, worktrees, tools, sign-ins, sessions and backups alone. Forget a desktop connection only on request.

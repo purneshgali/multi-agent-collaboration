@@ -1,89 +1,79 @@
 # Multi-Agent Collaboration
 
-Let Claude Code, Codex, and Antigravity talk to each other from your preferred desktop app. Use each agent for what it does best without switching apps.
+Let Claude Code, Codex and Antigravity talk to each other from your preferred desktop app. Use each agent for what it does best without switching apps.
 
-[Ask your agent to set this up →](#setup)
+[Ask your agent to set this up](#setup)
 
 ## Examples
 
-- **Code review.** Ask Claude Code and Gemini (through Antigravity) to review a feature you built in Codex.
-- **Research.** Have Gemini flag claims in your notes that need more evidence, then ask Claude to turn the notes into a presentation outline.
-- **Computer Use.** On macOS, ask Codex to check a page in your browser while you work in Claude Code or Antigravity.
-- **Shared instructions and skills.** Create a presentation skill once and use it in all three apps. When your preferred format changes, update the skill in one place.
+- **Code review.** Build a feature in Codex and have Claude and Gemini review it independently. Codex checks the feedback, fixes confirmed issues and runs your tests.
+- **Research.** Ask Gemini to find gaps in your notes and Claude to turn the findings into a presentation outline.
+- **Computer Use.** From Claude Code or Antigravity, ask Codex to check a page in your browser and report back.
+- **Handoffs.** Ask another agent to continue in the same folder with your uncommitted changes. It can ask the original agent about a decision you made earlier.
 
-### Code reviews with Claude and Gemini
+### How a review works
 
-Any of the three agents can coordinate a review. Here’s what you could add to a feature request in Codex.
-
-> Once you’ve built the feature, ask Claude and Gemini to review it independently and in parallel. Fix the issues you can confirm, run the tests, and tell me what changed and what passed.
+> Once you’ve built the feature, ask Claude and Gemini to review it independently in parallel. Fix the issues you can confirm, run the tests and tell me what changed.
 
 ```mermaid
 flowchart TD
-  A["Codex writes the code"]
+  A["You ask Codex to build a feature"]
   A --> B["Claude reviews it"]
   A --> C["Gemini reviews it"]
-  B --> D["Codex fixes issues,<br/>runs tests and reports<br/>back to you"]
+  B --> D["Codex checks the feedback, fixes issues,<br/>runs tests and reports back to you"]
   C --> D
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
-If you want the same review process for every feature, save it as a [shared skill](docs/workspace.md#make-a-skill-portable) and specify what code the agents can share.
+You can start in any connected app and choose the reviewers. Save a recurring workflow as a shared skill. For a small edit, a single agent is usually enough.
 
-### Codex Computer Use from Claude Code or Antigravity
+### How to ask Codex to use your computer
 
 > Ask Codex to open the demo reports page with Computer Use and tell me which export formats are available.
 
-Keep private details out of Computer Use requests because other programs on your Mac may see the text.
-
 ```mermaid
 flowchart TD
-  A["You ask for help in<br/>Claude or Antigravity"]
-  A --> B["Codex checks your app<br/>with Computer Use"]
-  B --> C["You get the result<br/>in the same chat"]
+  A["You ask Claude or Antigravity"] --> B["Codex checks the page with Computer Use"]
+  B --> C["Your original app shows the result"]
   classDef default fill:#E1E1FF,stroke:#C6C6DF,color:#1616CF,rx:16px,ry:16px
 ```
 
+This workflow needs a [one-time connection](skills/workspace-desktop/SKILL.md) and a successful test in your apps. Keep Codex open. Its dedicated chat retains context and may ask for permission. Use non-sensitive requests because other local programs may see them.
+
 ## Setup
 
-Paste this into the agent you already use. You don’t need a separate collaboration app.
+Paste this into your local agent. No separate collaboration app is required.
 
-> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up Multi-Agent Collaboration for me. Ask which agents I want to connect and what they can share. Show me your plan and wait for my approval, then set everything up and check that the agents can work together.
+> Follow https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md to set up Multi-Agent Collaboration for me. Ask which agents I want to connect and what they can share. Show me the plan before changing anything. Once I approve, set it up and check that the agents can work together.
 
-Any local agent with access to GitHub, your files, and a terminal can run setup. It selects the latest stable release (or the newest pre-release if there’s no stable release yet) and asks before installing missing command-line tools.
+Your agent chooses the latest stable release, or the newest pre-release if none is stable. It reuses installed tools and asks before installing anything missing. Allow about five minutes for basic setup when the tools are ready. Downloads, sign-in and desktop checks can take longer.
 
-Basic setup can take **five minutes or less** if the tools are already installed. Downloads, sign-in, and app checks can take longer.
+## How it works
 
-The installer links your chosen apps to [shared instructions and skills](docs/workspace.md#where-to-edit) in `~/.agents/`. Open a new chat to pick up edits and [sync new skill folders with Claude](docs/workspace.md#keep-claude-in-sync).
+The kit contains Markdown instructions and skills. Your agent calls the other agents through their own command-line tools and brings their replies back to you. Requests use your provider accounts and may count toward usage limits.
 
-For Computer Use on macOS, [connect a dedicated Codex chat](docs/collaboration.md#ask-codex-desktop) once and keep Codex open. That chat retains its history and permissions. Codex may ask you to approve access to an app.
+- Each independent review starts fresh. For follow-ups, your agent saves the session ID privately so you can ask “What would Claude change?” without looking up an ID.
+- A [handoff](skills/workspace-handoff/SKILL.md) includes the task, decisions, folder and next step. If Claude needs to know why you picked a design, it can ask the original Codex chat. Your agent keeps track of the session IDs. Later questions work when the original session can be resumed.
+- For exact wording, share an approved excerpt from the original chat. The kit doesn’t search private chat databases.
+- Edit personal instructions in `~/.agents/AGENTS.md` and skills in `~/.agents/skills/`. Change a [presentation format](examples/decision-slides/SKILL.md) once for every linked app. Open a fresh chat after edits. If a new skill is missing from Claude’s menu, ask for it by name or [check the links](docs/workspace.md#existing-claude-skills).
 
-## How the agents communicate
+## Where it works
 
-A local Python script connects the agents through their [command-line tools (CLIs)](docs/collaboration.md#sign-in). You sign in directly with each provider, and requests may count toward your account limits.
+Use local sessions with file and terminal access. Examples include Codex desktop, Claude Desktop’s Code tab in Local mode and Antigravity’s This Computer mode. Git is needed for worktrees. Other agents such as OpenCode and GitHub Copilot can use compatible shared files. Check each app separately.
 
-- **Reviews** run in fresh, read-only sessions. Each reviewer sees up to [40,000 characters](docs/collaboration.md#choose-a-command) of approved text or code and can’t browse your project or the web.
-- **Follow-ups** use the reviewer’s saved session ID. While you’re in the same folder and on the same commit, you can say “Ask Claude how it would fix the second issue it found.”
-- **Handoffs** let another agent [continue in the same folder](docs/collaboration.md#resume-a-handoff) with a summary and a verified session ID. The agent has read-only access unless you allow edits. Sharing earlier messages requires separate approval.
+The guides target local macOS workflows. Web, mobile and remote sessions may lack access to the same files or tools. Windows and Linux desktop behavior is unverified. The apps enforce permissions. Skills alone can’t guarantee isolation, delivery or rollback.
 
-## Requirements and supported platforms
+## Updates
 
-You’ll need Python 3.9+ and Git 2.31+ on the computer where your agents run. Use a local Codex chat, Claude Desktop’s Code tab in Local mode, Antigravity’s This Computer mode, or a terminal. Some sessions appear only in the terminal.
+> Update my Multi-Agent Collaboration setup using https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md. Preserve my settings and show me what would change before applying it.
 
-I tested all three agents on macOS and the CLI installers on Linux ARM64. This project doesn’t support web, mobile, or remote sessions. It also doesn’t run natively on Windows, even though Codex offers [Computer Use](https://learn.chatgpt.com/docs/computer-use) there.
+Moving from v0.3.x changes how sessions and desktop replies are tracked. [Review the migration steps](docs/workspace.md#from-v03x) before switching.
 
-[Other agents](docs/workspace.md#other-agents), including OpenCode and GitHub Copilot, can share instructions and skills. Built-in reviews and handoffs support Claude Code, Codex, and Antigravity.
-
-## Updating an existing setup
-
-> Update my Multi-Agent Collaboration setup using https://github.com/purneshgali/multi-agent-collaboration/blob/main/AGENTS.md and show me what will change. Wait for my approval before applying the update.
-
-Updates preserve your instructions, skills, and settings. If you’ve edited a file that came with the project, the update stops so you can review the differences. Keep the original setup folder until the update succeeds.
-
-[Setup guide](AGENTS.md) · [Shared files](docs/workspace.md) · [Reviews and handoffs](docs/collaboration.md) · [Checks and removal](docs/verification.md)
+[Setup guide](AGENTS.md) · [Shared files and removal](docs/workspace.md) · [Release tests](docs/verification.md)
 
 ## Contributing
 
-To suggest a change, fork the repository and open a pull request. Please leave out personal files and session data.
+Fork the repository and open a pull request. Leave out personal files and session data.
 
 ## License
 
