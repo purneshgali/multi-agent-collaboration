@@ -13,8 +13,12 @@ Use synthetic data in disposable folders. Never redirect live profiles or copy c
 
 ## Collaboration
 
+- In each app, try “open a new chat here” with an existing project and a missing one. Check the exact worktree, including two paths with the same folder name. Expect a blank composer, no new checkout, no handoff note and no message. Do not use desktop controls just to check a sidebar for a blank chat.
+- Ask for a new chat with a short question. Verify one submission or a clearly reported draft. Then request “a new chat to finish this fix” and verify a full transfer instead. Check that an ordinary review still runs in the background.
+
 - Send one disposable [handoff](../skills/workspace-handoff/SKILL.md) to each supported local desktop app. Record sender, receiver and whether the sender could submit directly. Confirm the sidebar entry, native session reference, physical folder, branch, commit and uncommitted detail. Verify a shared skill, `git diff --check` and a harmless local test. Check that no extra worktree or CLI worker appears.
 - Try an existing draft, wrong branch, changed checkout, missing UI access and an already pending transfer. Require a stop or a pending status without a duplicate submission. Confirm only explicit background transfers use the restricted CLI route. Leave approvals to the user.
+- In each app, change a test word while the task is running. Verify the same run uses the correction exactly once. Repeat with an explicit queue request and verify the next run uses it. Check idle delivery, unavailable steering and uncertain delivery. Never resend or change app settings.
 
 - From each desktop app, ask two independent reviewers about conflicting dates and a random word. Check fresh IDs, no tool use and separate replies. Ask for the word without repeating it. Verify the same IDs. Change the commit and check that stale follow-ups stop.
 - Create a sibling worktree with an uncommitted detail. Check reuse and collisions. Test a requested in-repo root and reject tracked or unignored folders. Hand off read-only to another agent. Withhold a needed decision from the brief. Verify the receiver asks the original chat, then gets the answer in the same receiver session. Check acceptance, both IDs, folder, revision and unchanged edits.

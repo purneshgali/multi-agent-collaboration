@@ -33,9 +33,10 @@ flowchart TD
 
 Keep Codex open after the [one-time setup](skills/workspace-desktop/SKILL.md). Each request starts a fresh chat unless you ask to reuse one. Use non-sensitive requests because Codex saves the request text and uses your existing browser profile.
 
-### Handoffs
+### Opening a chat or handing over work
 
-> Hand this fix over to Claude. Ask it to finish the work in the same folder and run the tests.
+- “Open a new Claude chat here” opens the same project without sending your conversation.
+- “Have Claude finish this fix and run the tests” gives Claude the context and hands over the work in the same folder.
 
 ### Research
 

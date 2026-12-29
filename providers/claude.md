@@ -1,8 +1,10 @@
 # Claude Code
 
-## Desktop handoff
+## Desktop chats and handoffs
 
-Open the **Code** tab in Claude Desktop and select the assigned folder. In **Runs on**, choose **Local** and turn off **Worktree** for this session. Check the actual branch before sending. Claude may otherwise start another checkout from the default branch. If supported, `claude --desktop` from the folder opens the app. Verify the selection there.
+Run [`claude --desktop`](https://code.claude.com/docs/en/cli-reference) in the assigned folder using an interactive terminal (TTY) with no output redirection. It opens Claude Desktop there and takes no prompt. Never use `--continue` or `--resume` for a new chat. If an interactive launch is unavailable, use the desktop app directly.
+
+If needed, open **Code**, select the existing folder and choose **Runs on → Local**. Use a fresh composer with **Worktree** off for this session. Check the branch before sending. For a requested prompt or handoff, submit through the desktop app. Report a folder launch separately from message delivery.
 
 ## CLI reviews and background tasks
 

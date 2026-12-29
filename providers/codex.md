@@ -1,8 +1,10 @@
 # Codex
 
-## Desktop handoff
+## Desktop chats and handoffs
 
-Create a native sidebar thread only when its local project opens the exact assigned directory. Otherwise open a local chat in that folder. The [new chat link](https://learn.chatgpt.com/docs/app/commands) `codex://threads/new?path=PATH&prompt=TEXT` prefills a draft. Percent-encode each value separately. Confirm submission and the new thread. Never queue a handoff to the Computer Use chat.
+For a blank chat use [`codex://threads/new?path=PATH`](https://learn.chatgpt.com/docs/app/commands) with the percent-encoded absolute folder. For a requested message, prefer a native sidebar thread in a local project whose primary folder matches exactly. If missing, open that folder as a local project in the installed app (`codex app PATH` when supported). Verify the project before sending.
+
+If only a draft is possible, include `&prompt=TEXT` in the initial link for separately encoded, non-sensitive text. It does not submit. Never queue a handoff to the Computer Use chat.
 
 ## CLI reviews and background tasks
 

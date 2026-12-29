@@ -1,8 +1,8 @@
 # Antigravity
 
-## Desktop handoff
+## Desktop chats and handoffs
 
-Start a **New Conversation** on **This Computer**. Select the project for the exact worktree. If missing, use **New Project** and **Add Folder** for that existing folder. Verify the branch and project before sending. Check the conversation in the project sidebar.
+On **This Computer**, select the project for the exact worktree. If missing, use [New Project → Add Folder](https://antigravity.google/docs/getting-started/) for that existing folder. Start a **New Conversation** directly in the folder. Check the branch and project before sending. A CLI project selection alone does not open a desktop chat.
 
 ## CLI reviews and background tasks
 
